@@ -1,0 +1,312 @@
+/* ===== Shell layout (sidebar fixa + área principal com scroll) ===== */
+html:has(.app-container--shell),
+html:has(.app-container--shell) body {
+  overflow: hidden;
+  height: 100%;
+}
+
+html:has(.app-container--shell) #root {
+  height: 100%;
+  text-align: left;
+}
+
+.app-container--shell {
+  display: flex;
+  flex-direction: row;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: var(--shell-bg, #0f1013);
+  color: var(--shell-text, #f4f4f5);
+}
+
+.app-sidebar {
+  flex: 0 0 256px;
+  width: 256px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--shell-surface, #18191e);
+  border-right: 1px solid var(--shell-border, #2a2c35);
+  z-index: 1000;
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-sidebar-brand {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: var(--shell-header-height, 76px);
+  min-height: var(--shell-header-height, 76px);
+  padding: 0 1.1rem;
+  border-bottom: 1px solid var(--shell-border, #2a2c35);
+  box-sizing: border-box;
+}
+
+.app-sidebar-brand img {
+  max-height: 36px;
+  max-width: 118px;
+  object-fit: contain;
+}
+
+.app-sidebar-brand-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.app-sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+
+.app-sidebar-brand-text strong {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--shell-text, #f4f4f5);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 168px;
+}
+
+.app-sidebar-brand-text small {
+  font-size: 0.7rem;
+  color: var(--shell-muted, #a1a1aa);
+}
+
+.app-sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.65rem 0 0.75rem;
+}
+
+.app-sidebar-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.6rem;
+}
+
+.app-sidebar-menu .sidebar-item {
+  margin: 0 0 3px;
+}
+
+.app-sidebar-menu .sidebar-item a,
+.app-sidebar-menu .sidebar-button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--shell-muted, #a1a1aa);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  box-shadow: none;
+  transform: none;
+  min-height: 41px;
+}
+
+.app-sidebar-menu .sidebar-item a:hover,
+.app-sidebar-menu .sidebar-button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--shell-text, #f4f4f5);
+  transform: none;
+  box-shadow: none;
+}
+
+html[data-theme='light'] .app-sidebar-menu .sidebar-item a:hover,
+html[data-theme='light'] .app-sidebar-menu .sidebar-button:hover {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.app-sidebar-menu .sidebar-link-with-icon.active {
+  position: relative;
+  background: var(--shell-accent-bg, rgba(34, 197, 94, 0.14));
+  border-color: rgba(74, 222, 128, 0.22);
+  color: var(--shell-text, #f4f4f5);
+  font-weight: 600;
+}
+
+.app-sidebar-menu .sidebar-link-with-icon.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--shell-accent, #4ade80);
+}
+
+.app-sidebar-menu .sidebar-icon-badge {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 8px;
+  box-shadow: none;
+  opacity: 0.9;
+}
+
+.app-sidebar-menu .sidebar-link-with-icon.active .sidebar-icon-badge {
+  opacity: 1;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app-main-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  scroll-behavior: smooth;
+}
+
+.app-main-scroll .page-content {
+  text-align: left;
+}
+
+.app-main-scroll .container {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.app-footer-shell {
+  flex-shrink: 0;
+  padding: 0.45rem 1rem;
+  border-top: 1px solid var(--shell-border, #2a2c35);
+  background: var(--shell-bg, #0f1013);
+  text-align: center;
+}
+
+.app-footer-shell p {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--shell-muted, #71717a);
+}
+
+.app-sidebar-overlay {
+  display: none;
+}
+
+.app-mobile-topbar {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .app-sidebar {
+    transform: none !important;
+  }
+
+  .app-sidebar-overlay {
+    display: none !important;
+  }
+}
+
+/* Mobile & Tablet pequeno: sidebar drawer */
+@media (max-width: 900px) {
+  .app-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 999;
+  }
+
+  .app-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: min(82vw, 280px);
+    transform: translateX(-100%);
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45);
+  }
+
+  .app-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .app-mobile-topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    height: 56px;
+    padding: 0 0.9rem;
+    border-bottom: 1px solid var(--shell-border, #2a2c35);
+    background: var(--shell-surface, #18191e);
+    backdrop-filter: blur(10px);
+  }
+
+  .app-mobile-topbar span {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--shell-text, #f4f4f5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--shell-border, #2a2c35);
+    border-radius: 10px;
+    background: var(--shell-input-bg, #121318);
+    color: var(--shell-text, #f4f4f5);
+    cursor: pointer;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    box-shadow: none;
+  }
+
+  .app-footer-shell p {
+    font-size: 0.66rem;
+    line-height: 1.35;
+  }
+}
+
+/* Login / rotas públicas sem shell */
+.app-container--public {
+  min-height: 100dvh;
+  background: var(--app-bg, #f6f8fb);
+}
+
+.app-container--public .page-content {
+  text-align: left;
+}

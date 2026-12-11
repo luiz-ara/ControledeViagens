@@ -1,0 +1,175 @@
+.license-expiry-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid transparent;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  animation: slideDownBanner 0.3s ease-out;
+}
+
+@keyframes slideDownBanner {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.license-expiry-banner--warning {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.license-expiry-banner--danger {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.license-expiry-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.license-expiry-banner-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.license-expiry-banner--warning .license-expiry-banner-icon {
+  color: #d97706;
+}
+
+.license-expiry-banner--danger .license-expiry-banner-icon {
+  color: #dc2626;
+}
+
+.license-expiry-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.license-expiry-banner-text strong {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.license-expiry-banner-text span {
+  font-size: 0.825rem;
+  opacity: 0.95;
+}
+
+.license-expiry-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.license-expiry-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.license-expiry-banner--warning .license-expiry-banner-btn {
+  background: #d97706;
+  color: #ffffff;
+}
+
+.license-expiry-banner--warning .license-expiry-banner-btn:hover {
+  background: #b45309;
+}
+
+.license-expiry-banner--danger .license-expiry-banner-btn {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.license-expiry-banner--danger .license-expiry-banner-btn:hover {
+  background: #b91c1c;
+}
+
+.license-expiry-banner-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.license-expiry-banner-close:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Dark theme support */
+html[data-theme='dark'] .license-expiry-banner--warning {
+  background: #291b00;
+  border-color: #78350f;
+  color: #fde68a;
+}
+
+html[data-theme='dark'] .license-expiry-banner--warning .license-expiry-banner-icon {
+  color: #fbbf24;
+}
+
+html[data-theme='dark'] .license-expiry-banner--danger {
+  background: #350808;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .license-expiry-banner--danger .license-expiry-banner-icon {
+  color: #f87171;
+}
+
+@media (max-width: 640px) {
+  .license-expiry-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .license-expiry-banner-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .license-expiry-banner-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,99 @@
+.active-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 !important;
+  margin: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-height: auto !important;
+  cursor: pointer;
+  font: inherit;
+}
+
+.active-toggle:hover,
+.active-toggle:focus {
+  transform: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.active-toggle--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.active-toggle-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.active-toggle--on .active-toggle-track {
+  background: #22c55e;
+}
+
+.active-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.active-toggle--on .active-toggle-thumb {
+  transform: translateX(20px);
+}
+
+.active-toggle-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+  min-width: 42px;
+  text-align: left;
+}
+
+.active-toggle--on .active-toggle-label {
+  color: #15803d;
+}
+
+html[data-theme='dark'] .active-toggle-track {
+  background: #475569;
+}
+
+html[data-theme='dark'] .active-toggle--on .active-toggle-track {
+  background: #16a34a;
+}
+
+html[data-theme='dark'] .active-toggle-label {
+  color: #94a3b8;
+}
+
+html[data-theme='dark'] .active-toggle--on .active-toggle-label {
+  color: #86efac;
+}
+
+.table-row-actions .active-toggle {
+  flex-shrink: 0;
+}
+
+.active-toggle--compact .active-toggle-label {
+  display: none;
+}
+
+.status-cell-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Badge e toggle são mutuamente exclusivos no JSX — não ocultar o badge de leitura */

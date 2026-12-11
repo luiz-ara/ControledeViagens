@@ -1,0 +1,172 @@
+.dashboard-kpi-grid,
+.app-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.95rem;
+  margin-bottom: 1.25rem;
+}
+
+.dashboard-kpi-card,
+.app-kpi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 124px;
+  padding: 1.05rem 1.15rem 0.95rem;
+  border-radius: 16px;
+  border: 1px solid var(--shell-border, #2a2c35);
+  background: var(--shell-surface, #18191e);
+  box-shadow: var(--shell-card-shadow);
+  overflow: hidden;
+  text-align: left;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dashboard-kpi-card:hover,
+.app-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.dashboard-kpi-card::before,
+.app-kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+}
+
+.dashboard-kpi-card--green::before,
+.app-kpi-card--green::before {
+  background: linear-gradient(90deg, #4ade80, #22c55e);
+}
+
+.dashboard-kpi-card--red::before,
+.app-kpi-card--red::before {
+  background: linear-gradient(90deg, #f87171, #ef4444);
+}
+
+.dashboard-kpi-card--amber::before,
+.app-kpi-card--amber::before {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+.dashboard-kpi-card--slate::before,
+.app-kpi-card--slate::before {
+  background: linear-gradient(90deg, #a1a1aa, #71717a);
+}
+
+.dashboard-kpi-card--blue::before,
+.app-kpi-card--blue::before {
+  background: linear-gradient(90deg, #60a5fa, #3b82f6);
+}
+
+.dashboard-kpi-label,
+.app-kpi-label {
+  margin: 0 0 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--shell-muted, #a1a1aa);
+  line-height: 1.3;
+  padding-right: 44px;
+}
+
+.dashboard-kpi-value,
+.app-kpi-value {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.15vw + 0.85rem, 1.68rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--shell-text, #f4f4f5);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  padding-right: 42px;
+}
+
+.dashboard-kpi-meta,
+.app-kpi-meta {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--shell-muted, #71717a);
+}
+
+.dashboard-kpi-meta--up,
+.app-kpi-meta--up {
+  color: #4ade80;
+}
+
+.dashboard-kpi-badge,
+.app-kpi-badge {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  opacity: 0.95;
+}
+
+.dashboard-kpi-badge svg,
+.app-kpi-badge svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.dashboard-kpi-badge--green,
+.app-kpi-badge--green {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.dashboard-kpi-badge--red,
+.app-kpi-badge--red {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.dashboard-kpi-badge--amber,
+.app-kpi-badge--amber {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.dashboard-kpi-badge--slate,
+.app-kpi-badge--slate {
+  background: rgba(161, 161, 170, 0.12);
+  color: #a1a1aa;
+}
+
+.dashboard-kpi-badge--blue,
+.app-kpi-badge--blue {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+}
+
+@media (max-width: 768px) {
+  .dashboard-kpi-grid,
+  .app-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .dashboard-kpi-card,
+  .app-kpi-card {
+    min-height: 108px;
+    padding: 0.9rem;
+  }
+}
+
+@media (max-width: 460px) {
+  .dashboard-kpi-grid,
+  .app-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

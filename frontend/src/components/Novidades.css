@@ -1,0 +1,85 @@
+.novidades-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.novidades-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color, #dfe7f2);
+  text-align: left;
+}
+
+.novidades-header h1 {
+  margin: 0 0 0.55rem;
+  color: var(--text-strong, #172033);
+  font-size: clamp(1.65rem, 1.4vw + 1rem, 2.25rem);
+  line-height: 1.12;
+  font-weight: 850;
+}
+
+.current-version {
+  color: var(--text-muted, #667085);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.updates-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+.update-card {
+  padding: 1.05rem;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.update-card:hover {
+  border-color: rgba(104, 121, 227, 0.28);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover, 0 16px 38px rgba(25, 38, 68, 0.12));
+}
+
+.update-version {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.version-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--theme-color, #6879e3), #22c1c3);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.update-date {
+  color: var(--text-muted, #667085);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.update-description {
+  color: #344054;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.novidades-footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color, #dfe7f2);
+  text-align: left;
+  color: var(--text-muted, #667085);
+  font-size: 0.9rem;
+}

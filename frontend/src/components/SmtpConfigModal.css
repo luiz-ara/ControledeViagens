@@ -1,0 +1,108 @@
+.smtp-config-form .smtp-inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-color, #0f172a);
+}
+
+.smtp-config-form .smtp-inline-check input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--theme-color, #6366f1);
+  cursor: pointer;
+}
+
+.smtp-config-form .config-smtp-test-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.smtp-config-form .config-smtp-test-row input[type='email'] {
+  flex: 1;
+  min-width: 180px;
+}
+
+html[data-theme='dark'] .smtp-config-form .smtp-inline-check {
+  color: var(--text-color, #e2e8f0);
+}
+
+.smtp-config-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 12px;
+  align-items: start;
+}
+
+.smtp-config-grid .form-group {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.smtp-config-grid .form-group input,
+.smtp-config-grid .form-group select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.smtp-grid-full {
+  grid-column: 1 / -1;
+}
+
+.smtp-config-grid .smtp-grid-host {
+  grid-column: 1 / 2;
+}
+
+.smtp-config-grid .smtp-grid-port {
+  grid-column: 2 / 3;
+  max-width: 140px;
+}
+
+.smtp-config-grid .smtp-grid-security {
+  grid-column: 1 / -1;
+  max-width: 200px;
+}
+
+.smtp-config-grid .smtp-grid-user {
+  grid-column: 1 / 2;
+}
+
+.smtp-config-grid .smtp-grid-pass {
+  grid-column: 2 / 3;
+}
+
+.smtp-config-grid .smtp-grid-from {
+  grid-column: 1 / 2;
+}
+
+.smtp-config-grid .smtp-grid-from-name {
+  grid-column: 2 / 3;
+}
+
+.smtp-config-grid .config-smtp-test {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .smtp-config-grid {
+    grid-template-columns: 1fr;
+  }
+  .smtp-config-grid .smtp-grid-host,
+  .smtp-config-grid .smtp-grid-port,
+  .smtp-config-grid .smtp-grid-security,
+  .smtp-config-grid .smtp-grid-user,
+  .smtp-config-grid .smtp-grid-pass,
+  .smtp-config-grid .smtp-grid-from,
+  .smtp-config-grid .smtp-grid-from-name {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}

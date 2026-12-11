@@ -1,0 +1,40 @@
+.profile-edit-form .profile-section {
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  padding: 14px 16px 8px;
+  margin: 0 0 16px;
+}
+
+.profile-edit-form .profile-section legend {
+  padding: 0 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-color, #0f172a);
+}
+
+.profile-edit-loading,
+.profile-edit-hint {
+  margin: 0;
+  color: var(--text-muted, #64748b);
+  font-size: 0.9rem;
+}
+
+html[data-theme='dark'] .profile-edit-form .profile-section {
+  border-color: var(--border-color, #334155);
+}
+
+html[data-theme='dark'] .profile-edit-form .profile-section legend,
+html[data-theme='dark'] .profile-employee-fieldset label {
+  color: var(--text-color, #e2e8f0);
+}
+
+html[data-theme='dark'] .profile-employee-fieldset input {
+  color: var(--text-color, #f1f5f9);
+  background: var(--input-bg, #1e293b);
+  border-color: var(--border-color, #475569);
+}
+
+html[data-theme='dark'] .profile-edit-hint,
+html[data-theme='dark'] .profile-edit-loading {
+  color: var(--text-muted, #94a3b8);
+}

@@ -1,0 +1,240 @@
+/**
+ * Overrides globais do shell logado — tema escuro/claro, espaçamento, responsividade e legado.
+ */
+
+/* Altura compartilhada: logo da sidebar = cabeçalho da página */
+.app-container--shell {
+  --shell-header-height: 76px;
+}
+
+/* Body e área principal sempre alinhados ao tema no app logado */
+html:has(.app-container--shell) body {
+  background-color: var(--shell-bg, #0f1013) !important;
+  background-image: none !important;
+  color: var(--shell-text, #f4f4f5);
+}
+
+html:has(.app-container--shell) {
+  --app-bg: var(--shell-bg, #0f1013);
+  --surface: var(--shell-surface, #18191e);
+  --surface-muted: var(--shell-surface-elevated, #202229);
+  --surface-strong: #272932;
+  --border-color: var(--shell-border, #2a2c35);
+  --text-strong: var(--shell-text, #f4f4f5);
+  --text-muted: var(--shell-muted, #a1a1aa);
+  --background-color: var(--shell-bg, #0f1013);
+}
+
+html[data-theme='light']:has(.app-container--shell) {
+  --app-bg: var(--shell-bg, #f4f6fa);
+  --surface: var(--shell-surface, #ffffff);
+  --surface-muted: var(--shell-surface-elevated, #f8fafc);
+  --surface-strong: #eef4ff;
+  --border-color: var(--shell-border, #e2e8f0);
+  --text-strong: var(--shell-text, #0f172a);
+  --text-muted: var(--shell-muted, #64748b);
+  --background-color: var(--shell-bg, #f4f6fa);
+}
+
+.app-container--shell .app-main,
+.app-container--shell .app-main-scroll {
+  background: var(--shell-bg, #0f1013);
+}
+
+.app-container--shell .page-content,
+.app-container--shell .App {
+  background: transparent;
+  color: inherit;
+}
+
+/* Cabeçalho de página — alinhado à sidebar */
+.app-container--shell .page-header {
+  flex-shrink: 0;
+  min-height: var(--shell-header-height, 76px);
+  box-sizing: border-box;
+  align-items: center;
+  margin: 0;
+  background: rgba(15, 16, 19, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html[data-theme='light'] .app-container--shell .page-header {
+  background: rgba(244, 246, 250, 0.9);
+}
+
+/* Logo sidebar — mesma altura do header */
+.app-container--shell .app-sidebar-brand {
+  height: var(--shell-header-height, 76px);
+  min-height: var(--shell-header-height, 76px);
+  max-height: var(--shell-header-height, 76px);
+  padding: 0 1.1rem;
+  margin: 0;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+}
+
+.app-container--shell .app-sidebar-brand img {
+  max-height: 40px;
+}
+
+/* Respiro entre header e conteúdo */
+.app-container--shell .app-page-body {
+  padding: 1.5rem 1.5rem 1.5rem;
+}
+
+/* Remover fundos brancos legados (index.css / App.css) */
+.app-container--shell table,
+.app-container--shell .data-table {
+  background-color: var(--shell-surface, #18191e) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--shell-border, #2a2c35) !important;
+  color: var(--shell-text, #f4f4f5);
+}
+
+.app-container--shell .data-table th {
+  background: rgba(0, 0, 0, 0.22) !important;
+  color: var(--shell-muted, #a1a1aa) !important;
+  border-bottom: 1px solid var(--shell-border, #2a2c35) !important;
+}
+
+.app-container--shell .data-table td {
+  color: var(--shell-text, #f4f4f5) !important;
+  border-bottom: 1px solid var(--shell-border, #2a2c35) !important;
+}
+
+.app-container--shell .data-table tbody tr:hover {
+  background: rgba(74, 222, 128, 0.06) !important;
+}
+
+.app-container--shell form.filters-row,
+.app-container--shell form.travel-filters-bar,
+.app-container--shell .travel-filters-bar,
+.app-container--shell .filters-row {
+  background: var(--shell-surface, #18191e) !important;
+  border: 1px solid var(--shell-border, #2a2c35) !important;
+  box-shadow: var(--shell-card-shadow) !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.app-container--shell .employee-list-section,
+.app-container--shell .employee-details-section,
+.app-container--shell .role-list-section,
+.app-container--shell .role-edit-section,
+.app-container--shell .form-wide,
+.app-container--shell .travels-list-section,
+.app-container--shell .table-responsive {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Cards mobile (substituem tabela no mobile) */
+.app-container--shell .table-card {
+  background: var(--shell-surface, #18191e) !important;
+  border: 1px solid var(--shell-border, #2a2c35) !important;
+  border-radius: 14px !important;
+  padding: 1rem !important;
+  margin-bottom: 0.85rem !important;
+  box-shadow: var(--shell-card-shadow) !important;
+  text-align: left !important;
+}
+
+.app-container--shell .table-card-header {
+  color: var(--shell-text, #f4f4f5) !important;
+  border-bottom: 1px solid var(--shell-border, #2a2c35) !important;
+  padding-bottom: 0.6rem !important;
+  margin-bottom: 0.65rem !important;
+  text-align: left !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+}
+
+.app-container--shell .table-card-row {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  padding: 0.5rem 0 !important;
+  gap: 0.75rem;
+}
+
+.app-container--shell .table-card-label {
+  color: var(--shell-muted, #a1a1aa) !important;
+  font-size: 0.8rem !important;
+  min-width: 105px !important;
+}
+
+.app-container--shell .table-card-value {
+  color: var(--shell-text, #f4f4f5) !important;
+  font-size: 0.85rem !important;
+  font-weight: 600;
+}
+
+.app-container--shell h1,
+.app-container--shell h2,
+.app-container--shell h3,
+.app-container--shell h4,
+.app-container--shell .page-back-title {
+  color: var(--shell-text, #f4f4f5);
+}
+
+.app-container--shell label,
+.app-container--shell .form-group label {
+  color: var(--shell-muted, #a1a1aa);
+}
+
+.app-container--shell .form-group input,
+.app-container--shell .form-group select,
+.app-container--shell .form-group textarea {
+  background: var(--shell-input-bg, #121318) !important;
+  border-color: var(--shell-border, #2a2c35) !important;
+  color: var(--shell-text, #f4f4f5) !important;
+}
+
+.app-container--shell .success-message {
+  background: rgba(34, 197, 94, 0.12) !important;
+  border-color: rgba(34, 197, 94, 0.35) !important;
+  color: #86efac !important;
+}
+
+.app-container--shell .error-message {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: #fca5a5 !important;
+}
+
+.app-container--shell .permission-item {
+  background: var(--shell-input-bg, #121318) !important;
+  border: 1px solid var(--shell-border, #2a2c35);
+  color: var(--shell-text, #f4f4f5);
+}
+
+.app-container--shell .config-tabs {
+  background: transparent;
+}
+
+.app-container--shell .config-tab {
+  color: var(--shell-muted, #a1a1aa);
+}
+
+.app-container--shell .config-tab--active {
+  color: var(--shell-text, #f4f4f5);
+}
+
+@media (max-width: 900px) {
+  .app-container--shell .page-header {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    min-height: auto;
+  }
+
+  .app-container--shell .app-page-body {
+    padding: 1rem 0.9rem 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-container--shell .app-page-body {
+    padding: 0.85rem 0.75rem 1.15rem;
+  }
+}

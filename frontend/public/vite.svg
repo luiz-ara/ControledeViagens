@@ -1,0 +1,14 @@
+<!-- favicon.svg - Controle de Viagem -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Controle de Viagem">
+  <rect x="6" y="18" width="44" height="30" rx="4" ry="4" fill="#1769aa"/>
+  <rect x="14" y="10" width="24" height="10" rx="3" ry="3" fill="#0d47a1"/>
+  <rect x="24" y="6" width="16" height="8" rx="3" ry="3" fill="#0d47a1"/>
+  <path d="M10 28h36" stroke="#0f88c6" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <path d="M10 34h36" stroke="#0f88c6" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <g transform="translate(38,28)">
+    <path d="M6 0C2.7 0 0 2.7 0 6c0 5 6 12 6 12s6-7 6-12c0-3.3-2.7-6-6-6z"
+          fill="#ff8f00" stroke="#e67c00" stroke-width="1"/>
+    <circle cx="6" cy="6" r="2.2" fill="#fff"/>
+    <path d="M4.2 6.1 L5.6 7.6 L8.0 4.8" stroke="#178a00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+</svg>

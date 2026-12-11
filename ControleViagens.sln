@@ -1,0 +1,59 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiLoginTest", "Descartaveis\ApiLoginTest\ApiLoginTest.csproj", "{3CD4902A-8249-BDCA-FD59-84297806710D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiLoginTester", "Descartaveis\ApiLoginTester\ApiLoginTester.csproj", "{6B425059-3109-C321-09A2-2FA08BF781F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BCryptTest", "Descartaveis\BCryptTest\BCryptTest.csproj", "{A47BFC80-DD16-C9BB-7FD5-B881D28EF717}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CheckAdminConsole", "Descartaveis\CheckAdminConsole\CheckAdminConsole.csproj", "{DF0EF4F5-224B-0254-965B-7232B7E1CAE9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend_csharp", "backend_csharp", "{0271426B-70DB-63FF-5DDC-DB258EE887EF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Descartaveis", "Descartaveis", "{A0A2C9E2-6B2E-4A6E-9C0A-9E5D7B2F1F10}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ControleViagensAPI", "backend_csharp\ControleViagensAPI\ControleViagensAPI.csproj", "{87F13A6A-0A62-5CC5-B6AD-A8C5AA15CDBC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3CD4902A-8249-BDCA-FD59-84297806710D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3CD4902A-8249-BDCA-FD59-84297806710D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3CD4902A-8249-BDCA-FD59-84297806710D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3CD4902A-8249-BDCA-FD59-84297806710D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B425059-3109-C321-09A2-2FA08BF781F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B425059-3109-C321-09A2-2FA08BF781F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B425059-3109-C321-09A2-2FA08BF781F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B425059-3109-C321-09A2-2FA08BF781F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A47BFC80-DD16-C9BB-7FD5-B881D28EF717}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A47BFC80-DD16-C9BB-7FD5-B881D28EF717}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A47BFC80-DD16-C9BB-7FD5-B881D28EF717}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A47BFC80-DD16-C9BB-7FD5-B881D28EF717}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DF0EF4F5-224B-0254-965B-7232B7E1CAE9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DF0EF4F5-224B-0254-965B-7232B7E1CAE9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DF0EF4F5-224B-0254-965B-7232B7E1CAE9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DF0EF4F5-224B-0254-965B-7232B7E1CAE9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{87F13A6A-0A62-5CC5-B6AD-A8C5AA15CDBC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{87F13A6A-0A62-5CC5-B6AD-A8C5AA15CDBC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{87F13A6A-0A62-5CC5-B6AD-A8C5AA15CDBC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{87F13A6A-0A62-5CC5-B6AD-A8C5AA15CDBC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{87F13A6A-0A62-5CC5-B6AD-A8C5AA15CDBC} = {0271426B-70DB-63FF-5DDC-DB258EE887EF}
+		{3CD4902A-8249-BDCA-FD59-84297806710D} = {A0A2C9E2-6B2E-4A6E-9C0A-9E5D7B2F1F10}
+		{6B425059-3109-C321-09A2-2FA08BF781F4} = {A0A2C9E2-6B2E-4A6E-9C0A-9E5D7B2F1F10}
+		{A47BFC80-DD16-C9BB-7FD5-B881D28EF717} = {A0A2C9E2-6B2E-4A6E-9C0A-9E5D7B2F1F10}
+		{DF0EF4F5-224B-0254-965B-7232B7E1CAE9} = {A0A2C9E2-6B2E-4A6E-9C0A-9E5D7B2F1F10}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {46982ED1-C9D9-4C8E-980A-D314C2A6AC1F}
+	EndGlobalSection
+EndGlobal

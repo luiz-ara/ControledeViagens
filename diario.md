@@ -1,0 +1,136 @@
+# Diário de Desenvolvimento — Controle de Viagens Corporativas
+
+## 2026-12-10 — Entregas, Correções e Deploy em Produção (IIS `srv-web`)
+
+### 1. Modal "Editar Viagem" e "Nova Viagem" — Correções e Ordenação
+- **Bug corrigido (isolamento de formulários):** Separado `#travel-form-edit` (dados principais da viagem) de `#expense-add-form` (lançamento de gastos) em `frontend/src/components/TravelForm.tsx`. Agora editar apenas **Observações** ou qualquer campo principal e clicar em **Atualizar viagem** não dispara validação dos campos de gasto; a validação de gasto ocorre exclusivamente ao clicar em **Adicionar Gasto**.
+- **Fix campo Adiantamento:** Valor default alterado para `0` (`R$ 0,00`) na criação e edição, removendo o atributo `required` que bloqueava salvar viagens com adiantamento zerado ou limpo. Corrigido também o envio numérico de `advanceAmount` e preservação de `vehicleId` nas operações de adicionar/remover gastos e anexos.
+- **Feature ordenação por Data:** Adicionada ordenação clicável (crescente/decrescente) na coluna **Data** da tabela **Gastos Adicionados** (desktop e mobile) em `TravelForm.tsx` e `TravelForm.css`, preservando o índice original (`originalIndex`) para edição, exclusão e anexos.
+- **Ordenação em relatórios PDF/Excel:** `ReportsController.cs` atualizado (`SortExpensesByDate`) para ordenar despesas por data em `pdf/{id}`, `pdf/bulk`, `excel/{id}`, `excel/travels` e `travels`, respeitando o parâmetro `expenseSort` (`asc`/`desc`).
+
+### 2. Conta-Corrente de Reembolsos Extras do Funcionário (Opção B + Caso 3)
+- **Modelo e Banco de Dados:**
+  - Criada entidade `EmployeeReimbursement` (`Models/EmployeeReimbursement.cs`) herdando `BaseEntity` (multi-tenant automático), com `EmployeeId` (FK `Cascade`), `TravelId` opcional (FK `SetNull`), `Date`, `Amount DECIMAL(10,2)`, `Description VARCHAR(500)` e `Status` (`pending` | `paid`).
+  - Registrada no `ApplicationDbContext.cs` com índices (`TenantId`, `EmployeeId`, `TravelId`, `Date`, `Status`).
+  - Gerada migration EF Core `Migrations/20261210201053_AddEmployeeReimbursements.cs`.
+  - Adicionada garantia idempotente (`CREATE TABLE IF NOT EXISTS EmployeeReimbursements`) no `Program.cs` após `MigrateAsync()` em `try/catch` devido ao banco legado de produção não conter `20260623205502_InitialCreate` em `__EFMigrationsHistory`.
+- **API Backend:**
+  - Criado `Controllers/ReimbursementsController.cs` (`/api/reimbursements`: `GET`, `POST`, `PUT`, `PATCH /{id}/status`, `DELETE`) com controle de escopo por usuário/permissões e auditoria (`AuditLogs`).
+  - Atualizado `Controllers/TravelsController.cs` (`GET /api/travels`) para retornar `totalReimbursementsSum` (reembolsos `pending` no escopo do filtro) e `ReimbursementsTotal` por viagem.
+- **Frontend UI/UX (`TravelForm.tsx`, `TravelForm.css`, `config.ts`):**
+  - Adicionado endpoint `API_ENDPOINTS.reimbursements`.
+  - Grid KPI da página de viagens ampliado para 5 colunas com o 5º card clicável **`A Reembolsar`** exibindo diretamente os lançamentos pendentes (`totalReimbursementsSum`, sem ser anulado por saldos positivos de viagens anteriores).
+  - Botão **Reembolsos** no cabeçalho e modal **Reembolsos Extras (Conta-Corrente)** para lançar reembolsos avulsos ou vinculados a viagem, filtrar por status, quitar/reabrir e excluir.
+  - Bloco inline **Reembolsos Extras Vinculados** dentro do modal **Editar Viagem**, exibindo `Devolvido/Recebido` (`Gastos - Adiantamento`, sem duplicar) e `A Reembolsar (lançado em aberto)` separado.
+- **Relatórios PDF e Excel (`ReportsController.cs`):**
+  - Bloco destacado **`A Reembolsar (Lançado)`** e tabela detalhada de reembolsos pendentes nos relatórios consolidado PDF/Excel e prestação individual/lote.
+  - Ajustada largura da coluna `Início` no PDF consolidado (`1.65f`) para evitar quebra de linha em datas (`dd/MM/yyyy`).
+
+### 3. Relatórios Respeitando Viagens Marcadas na Tabela
+- **Frontend (`TravelForm.tsx`):** `buildReportFilterParams()` envia `travelIds` quando há viagens marcadas nos checkboxes (`selectedForReport`), e o modal **Relatórios** informa a quantidade marcada.
+- **Backend (`ReportsController.cs`):** `BuildTravelsQueryAsync` e `GetFilteredPendingReimbursementsAsync` aceitam `travelIds` nos endpoints `pdf/travels`, `excel/travels`, `expenses-by-destination` e `expenses-by-vehicle`, restringindo a saída exclusivamente às viagens marcadas e seus reembolsos vinculados.
+
+### 4. Status de Produção (IIS `srv-web`)
+- **Último deploy:** 2026-12-10 ~17:41 (`\\srv-web\c$\inetpub\wwwroot\ControleViagenSite`)
+- **Validação:** `http://srv-web/ControleViagens/` retornando `HTTP 200`, rota `/api/reimbursements` ativa (`HTTP 401` sem token), tabela `EmployeeReimbursements` verificada e criada no MySQL de produção (`stdout_20261210201948_7688.log`), arquivos `appsettings*.json`, `web.config` e `wwwroot\uploads` preservados.
+
+---
+
+### 5. Auditoria de Segurança (Pente Fino — 2026-12-10 ~17:50)
+
+#### Achados Críticos (Ação Imediata)
+1. **Vazamento de `RefreshToken`, `PasswordResetToken` e hash de senha em `AuditLogs`:** `AuditSaveChangesInterceptor.cs` serializa todas as propriedades de entidades `BaseEntity` (`User`, `RefreshToken`) sem redigir campos sensíveis, gravando tokens ativos em `AuditLogs.ChangesJson`. Somado à ausência de `[RequirePermission("audit:read")]` em `AuditController.cs`, qualquer usuário autenticado pode listar/exportar esses tokens.
+2. **Vazamento de `SmtpPassword` sem autenticação (`GET /api/config`):** `ConfigController.cs` possui `[AllowAnonymous]` na classe e retorna a entidade `Configuration` completa (confirmado `HTTP 200` com campo `smtpPassword` em produção).
+3. **Path Traversal sem autenticação (`GET /api/config/uploads/{**path}` e `GET /api/travels/expenses/public/{fileName}`):** Ambos aceitam caminho/nome de arquivo sem validação de `Path.GetFullPath` contido na pasta `uploads`, permitindo leitura arbitrária de arquivos do servidor (ex.: `appsettings*.json`, `web.config`).
+4. **Endpoints administrativos públicos sem `[Authorize]` (`AdminController.cs`):** Toda a rota `/api/admin/*` está pública (confirmado `HTTP 200` em produção), incluindo criação de usuário com senha `"123456"` (`POST /api/admin/create-restricted-employee`) e leitura de viagens/permissões.
+5. **Reset automático de senha hardcoded no startup (`Program.cs:358-389`):** Em toda inicialização/reciclagem do IIS, a senha do usuário `luiz` é sobrescrita para `"admin123"` e o usuário `admin` é garantido com `"admin123"`.
+6. **Chave JWT fraca/padrão em `appsettings.json`, `appsettings.Production.json` e fallback hardcoded:** Segredo JWT de 40-45 chars com padrão fraco/previsível + fallback `"defaultsecretkey123456789012345678901234"` em `Program.cs:147`, `AuthService.cs:155` e `TokenService.cs:45`.
+
+#### Achados Altos
+7. **Endpoints de debug expostos em produção (`TravelsController.cs`, `ReportsController.cs`):** `debug-all-travels`, `test-simple`, `test-frontend-format`, `test-normal-endpoint`, `check-user-permissions/{userId}`, `expenses/debug/{fileName}`, `expenses/test`, `expenses/public/{fileName}` e `reports/pdf-test/{id}` ignoram RBAC/isolamento ou expõem caminhos físicos e `stackTrace`.
+8. **Falta de `[RequirePermission]` e proteção IDOR em múltiplos controllers:**
+   - `AuditController.cs`: sem `[RequirePermission("audit:read")]` / `audit:export`.
+   - `LicensesController.cs` e `UserLicensesController.cs`: qualquer usuário autenticado pode criar/renovar/desativar licenças (`[Authorize]` sem permissão).
+   - `UsersController.cs` (`upload-logo`) e `UsersController.Settings.cs` (`GET/PUT {id}/settings`, uploads): qualquer usuário autenticado pode ler/alterar configurações e arquivos de qualquer outro `id` (IDOR).
+   - `ReportsController.cs` (`pdf/{id}`, `excel/{id}`, `pdf/bulk`) e `TravelsController.cs` (`GetTravel`, `UpdateTravel`, `DeleteTravel`, `UploadExpenseAttachment`): não validam se a viagem pertence ao próprio funcionário quando o usuário tem apenas `travels:read_own` (IDOR).
+   - `TravelsController.cs` (`UploadExpenseAttachment`) e `ConfigController.cs` (`UploadLogo`) e `UsersController.Settings.cs`: não validam extensão/MIME/tamanho no servidor (permite upload arbitrário).
+9. **Armazenamento de JWT e RefreshToken em `localStorage` (`frontend/src/api.ts`) + HTTP sem TLS (`srv-web`):** `accessToken` e `refreshToken` são retornados no JSON e salvos em `localStorage` (expostos em caso de XSS), e o site em produção roda em HTTP puro com cookies `Secure=true` (que não são enviados sobre HTTP).
+10. **Token de reset de senha fraco (`AuthController.cs:530`):** Usa `Guid.NewGuid()` (não criptograficamente aleatório) em vez de `RandomNumberGenerator.GetBytes(32)`, e não invalida `RefreshTokens` ao trocar/redefinir senha.
+
+#### Achados Médios / Baixos
+11. **Headers de segurança HTTP ausentes em produção:** Sem `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy` e `Permissions-Policy`.
+12. **Exposição de detalhes internos de exceções (`ExceptionHandlingMiddleware.cs`, `ReportsController.cs:424`, `ConfigController.cs:151`):** Respostas `500` retornam `ex.Message`, `InnerException` e `stackTrace`.
+13. **Ausência de Rate Limiting em `/api/auth/login*` e `/api/auth/forgot-password`:** Permite força bruta de senhas/tokens.
+14. **Logout não revoga `RefreshToken` no banco (`AuthController.cs:270`):** Apenas limpa cookies; um refresh token previamente copiado continua válido até expirar (7 dias).
+15. **Logs excessivos em stdout (`TravelsController.cs`, `AuthMiddleware.cs`):** `Console.WriteLine` imprime listas de permissões e IDs em cada requisição.
+
+#### Pontos Positivos Confirmados
+- Senhas hasheadas com **BCrypt** (exceto fallback legado de `luiz@admin.com`).
+- **Swagger desabilitado em produção** (`HTTP 404`).
+- Consultas via **EF Core parametrizado** (sem SQL Injection por concatenação; `ExecuteSqlRawAsync` apenas em DDL estático no startup).
+- Nenhum `dangerouslySetInnerHTML` ou `console.log` de senhas/tokens encontrado no frontend.
+- `ClockSkew = TimeSpan.Zero` e rotação de `RefreshToken` no endpoint `/refresh`.
+
+---
+
+### 6. Blindagem Completa de Segurança Aplicada e Validada em Produção (2026-12-10 ~18:05)
+- **Auditoria e Redação de Segredos (`AuditSaveChangesInterceptor.cs`, `AuditController.cs`, `Program.cs`):**
+  - `RefreshToken` excluído do interceptor de auditoria; propriedades sensíveis (`password`, `token`, `secret`, `apikey`, `credential`) redigidas para `"[REDACTED]"`.
+  - Limpeza automática em produção executada no startup (remoção de registros legados de `RefreshTokens` e redação de campos de senha em `AuditLogs`).
+  - `[RequirePermission("audit:read")]` e `[RequirePermission("audit:export", "audit:read")]` aplicados em todas as rotas do `AuditController.cs`.
+- **Configurações e Uploads (`ConfigController.cs`, `UsersController.cs`, `UsersController.Settings.cs`, `TravelsController.cs`):**
+  - `GET /api/config` nunca mais expõe `smtpPassword` (anônimos recebem apenas dados visuais; admins recebem metadados SMTP + booleano `hasSmtpPassword`).
+  - Path Traversal corrigido em `GET /api/config/uploads/{**path}` e `GET /api/travels/expenses/download/{fileName}` via `Path.GetFullPath` + validação de prefixo; bloqueado acesso público à subpasta `expenses/`.
+  - Validação de extensão permitida e limite de tamanho no servidor em todos os uploads (5 MB logos/banners, 10 MB comprovantes).
+- **Remoção de Endpoints de Debug/Backdoor e Proteção IDOR:**
+  - `AdminController.cs`: removidos todos os endpoints públicos de debug/criação de usuário; controller protegido com `[Authorize]` + `[RequirePermission("root:access")]`.
+  - `TravelsController.cs` e `ReportsController.cs`: removidos 12 endpoints de debug/teste (`debug-all-travels`, `test-simple`, `test-frontend-format`, `test-normal-endpoint`, `expenses/test`, `expenses/public`, `expenses/debug`, `pdf-test`, `debug-permissions`, etc.) e `stackTrace` de respostas `500`.
+  - Proteção IDOR adicionada em `TravelsController`, `ReportsController`, `UsersController`/`UsersController.Settings` e `UserLicensesController`; escrita em `LicensesController` e `UserLicensesController` restrita a `root:access`; `PermissionsController` alterado de `[AllowAnonymous]` para `[Authorize]`.
+  - `RequirePermissionFilter` e `AuthMiddleware` atualizados para reconhecer todas as permissões de `root:access` sem bloqueio indevido a admins.
+- **Autenticação, JWT, Rate Limit, Headers e Senha do `luiz`:**
+  - Removido fallback hardcoded de chave JWT e removido reset automático de `luiz`/`admin` para `"admin123"` em `Program.cs`.
+  - Segredo JWT rotacionado para chave criptográfica aleatória de 64 bytes (88 chars Base64) nos `appsettings*.json` locais e do IIS (`srv-web`).
+  - Senha do usuário `luiz` atualizada com BCrypt diretamente no MySQL de produção (sem hardcode no código-fonte) e revogados `395` refresh tokens antigos.
+  - `AuthController.cs`: Rate Limiting (`15 req/min/IP` na policy `"auth"`), `RandomNumberGenerator` (256 bits) no `forgot-password`, `FixedTimeEquals` no reset admin, revogação de `RefreshTokens` em logout/troca/reset de senha, cookies `Secure = Request.IsHttps`, remoção de fallback texto claro.
+  - Headers HTTP de segurança ativos no pipeline (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-XSS-Protection`) e `ExceptionHandlingMiddleware` ocultando stack/detalhes em Produção.
+- **Validação em Produção (`http://srv-web/ControleViagens/`):**
+  - `GET /`: `HTTP 200` com headers de segurança confirmados.
+  - `GET /api/config` (anon): `200` sem `smtpPassword`/`smtpHost`; (auth): `200` com `hasSmtpPassword: true` e sem `smtpPassword`.
+  - Path Traversal e `uploads/expenses/*`: `404` bloqueado; `/api/admin/health` e `/api/travels/debug-all-travels`: `401`.
+  - Login `luiz@admin.com`: senha antiga `401`, nova senha `200` + JWT válido; `/api/audit-logs` e `/api/reimbursements` `200`; log `stdout_20261210210350_7688.log` sem erros.
+
+
+---
+
+### 7. Modernização UI/UX, Correção da Tela de Login e Responsividade Completa (2026-12-11)
+- **Correção do bug "campo dentro do outro" e novo visual do Login (`LoginSimple.tsx`, `LoginSimple.css`, `dark-theme.css`, `App.css`):**
+  - Adicionada classe `.login-simple-input` nos 4 inputs dentro de `.login-simple-input-wrap` (`username`, `password`, `new-password`, `confirm-password`) e excluída dos seletores globais `!important` de `dark-theme.css` e `App.css` (incluindo `:-webkit-autofill`).
+  - Regras `.login-simple-page .login-simple-input-wrap input.login-simple-input` zeram borda, preenchimento, sombra e fundo internos em qualquer tema/foco/autofill, mantendo um único container com foco uniforme.
+  - Painel esquerdo modernizado com destaques reais do sistema (`Despesas & Comprovantes`, `Saldos & Reembolsos`, `Relatórios PDF & Excel`) e título com gradiente; no mobile (`<= 960px`), o card de login é exibido primeiro acima da dobra sem rolagem desnecessária.
+- **Modernização do Design System e Shell (`ShellTheme.css`, `ShellGlobal.css`, `AppShell.css`, `PageHeader.css`, `AppPageBody.css`, `KpiGrid.css`, `FormModal.css`):**
+  - Refinada paleta dark/light, sombras (`--shell-card-shadow`), cabeçalho sticky com `backdrop-filter: blur(12px)`, sidebar com indicador ativo sutil, drawer mobile com overlay desfocado e topbar mobile compacta (`56px`).
+  - `KpiGrid.css` ajustado para `repeat(auto-fit, minmax(200px, 1fr))` com elevação no hover; `FormModal.css` ganhou animação de entrada (`formModalIn`), backdrop blur e layout *bottom-sheet* em telas `<= 640px`.
+  - Estilização nativa escura para `.table-card`, `.table-card-header` e `.table-card-row` em `ShellGlobal.css`.
+- **Correção Crítica de Tabelas Mobile e Responsividade das Telas (`index.css`, `TravelForm.tsx`, `TravelForm.css`, `Dashboard.css`, `HeaderConfigForm.css`, `AuditLogs.css`, `UserManagement.css`, `VehicleManagement.css`, `RolePermissionManagement.css`):**
+  - Adicionada classe `has-mobile-cards` em `TravelForm.tsx` nos containers que possuem cards mobile (`data-table-container` de viagens e `expenses-table-container` de gastos editados), restringindo o `display: none` no `@media (max-width: 768px)` de `index.css` apenas a esses blocos e preservando rolagem horizontal touch (`overflow-x: auto`) nas demais tabelas (Funcionários, Veículos, Usuários, Permissões, Auditoria e Modal de Reembolsos).
+  - Barra de filtros convertida em grid fluido (`repeat(auto-fit, minmax(175px, 1fr))`) em `AppPageBody.css`; formulário inline de adicionar gasto em `TravelForm.css` convertido para CSS Grid responsivo abaixo de `1100px` (eliminando rolagem forçada de `980px`); gráficos do `Dashboard.css`, abas roláveis de `HeaderConfigForm.css` e grades de veículos/permissões/auditoria ajustados para desktop, tablet e celular.
+- **Validação:** `npm run build` (`tsc -b && vite build`) executado com sucesso (`✓ 180 modules transformed`, saída `0`).
+- **Deploy em Produção (`srv-web` — 2026-12-11 ~09:40):**
+  - `npm run build:deploy` + `dotnet publish -c Release -o "C:\publish\ControleViagens"` concluídos com saída `0`.
+  - Implantado em `\\srv-web\c$\inetpub\wwwroot\ControleViagenSite` via `app_offline.htm` + `robocopy` (`ROBOCOPY_EXIT:3`), preservando `appsettings.json`, `appsettings.Production.json`, `web.config` e `wwwroot\uploads`.
+  - Validado `http://srv-web/ControleViagens/` (`HTTP 200`), novos bundles servidos (`index-DjtH-7_I.js` e `index-BAN5Wr9N.css`, `HTTP 200`) e log `stdout_20261211124022_9420.log` sem erros.
+- **Ajuste rápido em Produção (`srv-web` — 2026-12-11 ~09:46):**
+  - Removido `"de volta"` do título `<h1>` em `frontend/src/components/LoginSimple.tsx` (mantido apenas `"Bem-vindo"`).
+  - Republicado (`npm run build:deploy` + `dotnet publish` + `robocopy` com `app_offline.htm` preservando configs e `uploads`); validado `http://srv-web/ControleViagens/` (`HTTP 200`, bundle `index-dk4EVpcM.js`).
+- **Atualização de Versão e Novidades em Produção (`srv-web` — 2026-12-11 ~09:48):**
+  - Versão incrementada de `1.0.1.0` para `1.0.1.1` em `frontend/src/constants.ts`.
+  - Registrada a versão `1.0.1.1` (`11/12/2026`) no topo de `frontend/src/components/Novidades.tsx` resumindo todas as entregas recentes (UI/UX + responsividade, reembolsos extras, filtros por viagem selecionada, ordenação por data e blindagem de segurança).
+  - Republicado em `srv-web` (`npm run build:deploy` + `dotnet publish` + `robocopy` com `app_offline.htm`); validado `http://srv-web/ControleViagens/` (`HTTP 200`, bundle `index-DZ0lxS93.js`).
+- **Correções de Botão Primário no Painel Geral e Notificações (`srv-web` — 2026-12-11 ~09:58):**
+  - Corrigida cor do texto do link `+ Nova Viagem` (`<Link className="page-header-primary-btn">`) no Painel Geral: regra global `html[data-theme='dark'] a` em `dark-theme.css` passou a excluir `.page-header-primary-btn`, `.page-header-secondary-btn` e `.notifications-item`, e `PageHeader.css` garantiu `color: #ffffff !important`.
+  - Corrigido comportamento de **Notificações / Marcar lidas** em `NotificationsDropdown.tsx` e `NotificationsDropdown.css`: removida marcação automática silenciosa ao abrir o sino; adicionada persistência por item (`notificationsReadIds_v{APP_VERSION}`) e reconhecimento de aprovações pendentes (`notificationsAckPending`); clique em **Marcar lidas** remove o indicador vermelho no sino e nos itens, exibe feedback `"Todas as notificações foram marcadas como lidas."` e alterna para `"Tudo lido"`.
+  - Republicado em `srv-web` (`npm run build:deploy` + `dotnet publish` + `robocopy` com `app_offline.htm` preservando configs/uploads); validado `http://srv-web/ControleViagens/` (`HTTP 200`, bundles `index-D0LxF-1i.js` e `index-BycNlnNJ.css`).
+- **Versionamento e Push no GitHub (`luiz-ara/ControledeViagens` — 2026-12-11 ~11:13):**
+  - Criado `.gitignore` na raiz bloqueando `appsettings*.json`, `.env*`, `web.config*`, `CONTEXT.md`, `/Program.cs`, `Backups/`, `Descartaveis/`, `*.sql` de backup, `wwwroot/uploads/`, `bin/`, `obj/`, `dist/` e `node_modules/`.
+  - Criado template sanitizado `backend_csharp/ControleViagensAPI/appsettings.example.json`.
+  - Repositório local inicializado em `main`, sincronizado sobre `origin/main` (`db8d28b`) mantendo `README.md` e enviado via `git push -u origin main`.

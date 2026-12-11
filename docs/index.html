@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Documentação - Controle de Viagens</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; max-width: 1000px; margin: 32px auto; padding: 0 16px; line-height: 1.6; }
+    code, pre { background: #f5f5f5; padding: 2px 4px; border-radius: 4px; }
+    pre { padding: 12px; overflow: auto; }
+    h1 { font-size: 28px; }
+    h2 { margin-top: 28px; }
+    ul { margin-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Documentação - Controle de Viagens</h1>
+  <p>Gerado em: 2025-10-06</p>
+  <p>Sistema com backend ASP.NET Core (API REST) e frontend React + Vite + TypeScript. Autenticação JWT com refresh, autorização baseada em papéis e permissões e persistência MySQL via Entity Framework Core. Deploy do frontend integrado ao wwwroot do backend.</p>
+  <h2>Tecnologias</h2>
+  <ul>
+    <li>Backend: .NET 9, ASP.NET Core Web API, EF Core (MySQL), Swagger/OpenAPI, JWT, BCrypt</li>
+    <li>Frontend: React 19, TypeScript 5, Vite 7, Axios, React Router 7, react-icons, Chart.js</li>
+    <li>Dev/Build: Vite (porta 3001), deploy copia dist para backend_csharp/ControleViagensAPI/wwwroot</li>
+  </ul>
+  <h2>Backend</h2>
+  <ul>
+    <li>Projeto: backend_csharp/ControleViagensAPI</li>
+    <li>URL: http://0.0.0.0:5100</li>
+    <li>CORS: AllowAll</li>
+    <li>Swagger: habilitado em desenvolvimento</li>
+    <li>Autenticação: JWT Bearer (clock skew 0)</li>
+    <li>Banco: MySQL (DefaultConnection), migrações + ajustes de schema em runtime</li>
+    <li>Middleware: TenantValidationMiddleware, AuthMiddleware</li>
+    <li>Serviços: AuthService, TokenService, TenantProvider</li>
+  </ul>
+  <h3>Pipeline HTTP</h3>
+  <ol>
+    <li>DefaultFiles/StaticFiles</li>
+    <li>CORS</li>
+    <li>Authentication</li>
+    <li>TenantValidation</li>
+    <li>Authorization</li>
+    <li>AuthMiddleware</li>
+    <li>MapControllers</li>
+    <li>Fallback index.html</li>
+  </ol>
+  <h3>Modelos principais</h3>
+  <p>User, Role, Permission, RolePermission, Employee, Travel, Expense, Vehicle, License, UserLicense, UserSettings, Configuration, RefreshToken.</p>
+  <h3>Controllers e Endpoints (resumo)</h3>
+  <p><strong>Auth</strong>: /api/auth/login, /api/auth/login-tenant, /api/auth/refresh</p>
+  <p><strong>Users</strong>: CRUD usuários; settings e upload de logo</p>
+  <p><strong>Roles</strong>: CRUD e atribuição de permissões</p>
+  <p><strong>Permissions</strong>: CRUD</p>
+  <p><strong>Employees</strong>: CRUD</p>
+  <p><strong>Travels</strong>: CRUD; despesas add/remove; upload anexo; dashboard</p>
+  <p><strong>Vehicles</strong>: CRUD</p>
+  <p><strong>Config</strong>: GET/PUT config; upload logos; tipos de documento</p>
+  <p><strong>Reports</strong>: relatórios viagens/funcionários; PDF/Excel</p>
+  <p><strong>UserLicenses</strong>: listar/criar/toggle/renew</p>
+  <p><strong>Admin/Home</strong>: diagnóstico e status</p>
+  <h2>Frontend</h2>
+  <ul>
+    <li>Vite (porta 3001), build e deploy para wwwroot</li>
+    <li>Axios interceptors com Authorization e X-Tenant-Id; refresh 401</li>
+  </ul>
+  <h3>Roteamento e proteção</h3>
+  <p>React Router + PrivateRoute; admin com acesso amplo; demais via permissões</p>
+  <h3>Componentes principais</h3>
+  <ul>
+    <li>Dashboard (Chart.js)</li>
+    <li>LoginSimple / LoginTenant</li>
+    <li>EmployeeForm</li>
+    <li>TravelForm</li>
+    <li>VehicleManagement</li>
+    <li>HeaderConfigForm</li>
+    <li>UserManagement</li>
+    <li>RolePermissionManagement</li>
+  </ul>
+  <h3>CSS e Tema</h3>
+  <ul>
+    <li>CSS por componente (*.css)</li>
+    <li>Variáveis: --theme-color, --secondary-color, --theme-gradient-start, --theme-gradient-end</li>
+    <li>Preferências em localStorage</li>
+  </ul>
+  <h2>Fluxo de Login</h2>
+  <ol>
+    <li>Login</li>
+    <li>Salvar tokens e tenantId</li>
+    <li>Refresh em 401</li>
+    <li>Logout</li>
+  </ol>
+  <h2>Como executar</h2>
+  <ul>
+    <li>Backend: ControleViagensAPI (porta 5100)</li>
+    <li>Frontend: npm install; npm run dev (3001) ou npm run build:deploy</li>
+  </ul>
+  <h2>Anexos</h2>
+  <ul>
+    <li>Frontend publicado em backend_csharp/ControleViagensAPI/wwwroot</li>
+    <li>Uploads em wwwroot/uploads</li>
+  </ul>
+  <hr>
+  <p>Este HTML pode ser aberto e salvo como .docx no Word.</p>
+</body>
+</html>

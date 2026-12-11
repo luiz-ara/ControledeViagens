@@ -1,0 +1,689 @@
+/* Modo escuro global — html[data-theme="dark"] */
+
+html[data-theme='dark'] {
+  --app-bg: #0b1220;
+  --surface: #111827;
+  --surface-muted: #1a2332;
+  --surface-strong: #1e293b;
+  --border-color: #2d3a4f;
+  --border-strong: #3d4f66;
+  --text-strong: #f1f5f9;
+  --text-muted: #94a3b8;
+  --background-color: var(--app-bg);
+  --text-color: var(--text-strong);
+  --light-gray: #334155;
+  --medium-gray: #475569;
+  --dark-gray: #94a3b8;
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] body {
+  background-color: var(--app-bg);
+  background-image:
+    radial-gradient(ellipse 120% 80% at 0% -20%, rgba(99, 102, 241, 0.15), transparent 50%),
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(34, 193, 195, 0.08), transparent 45%),
+    linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+  color: var(--text-strong);
+}
+
+/* Shell logado: fundo liso #121214 (sem gradiente do legado) */
+html[data-theme='dark']:has(.app-container--shell) body {
+  background-color: #121214 !important;
+  background-image: none !important;
+}
+
+html[data-theme='dark'] .app-container,
+html[data-theme='dark'] .content-wrapper,
+html[data-theme='dark'] .App,
+html[data-theme='dark'] .main-content,
+html[data-theme='dark'] .page-content {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] h1,
+html[data-theme='dark'] h2,
+html[data-theme='dark'] h3,
+html[data-theme='dark'] h4,
+html[data-theme='dark'] .page-back-title {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] label,
+html[data-theme='dark'] .form-group label,
+html[data-theme='dark'] .filter-action-label {
+  color: var(--text-muted);
+}
+
+html[data-theme='dark'] p,
+html[data-theme='dark'] span,
+html[data-theme='dark'] td,
+html[data-theme='dark'] th {
+  color: inherit;
+}
+
+/* Navbar e sidebar */
+html[data-theme='dark'] .navbar {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .sidebar {
+  background: linear-gradient(180deg, #0f172a 0%, #111827 100%) !important;
+  border-right-color: var(--border-color);
+}
+
+html[data-theme='dark'] .sidebar-item a,
+html[data-theme='dark'] .sidebar-button,
+html[data-theme='dark'] .user-profile-trigger {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .sidebar-item a:hover,
+html[data-theme='dark'] .sidebar-button:hover,
+html[data-theme='dark'] .user-profile-trigger:hover {
+  background-color: rgba(99, 102, 241, 0.2);
+  border-color: rgba(99, 102, 241, 0.35);
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .sidebar-profile-item {
+  border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+
+/* Painéis e cards */
+html[data-theme='dark'] .app-container .container,
+html[data-theme='dark'] .app-container .dashboard-container,
+html[data-theme='dark'] .app-container .novidades-container,
+html[data-theme='dark'] form:not(.login-simple-form):not(.filters-row):not(.travel-filters-bar):not(.vehicle-filters-bar):not(.audit-filters-bar):not(.form-actions):not(.modal-form),
+html[data-theme='dark'] .employee-list-section,
+html[data-theme='dark'] .employee-details-section,
+html[data-theme='dark'] .role-list-section,
+html[data-theme='dark'] .role-edit-section,
+html[data-theme='dark'] .travels-list-section,
+html[data-theme='dark'] .travel-details-section,
+html[data-theme='dark'] .preview-section,
+html[data-theme='dark'] .report-section,
+html[data-theme='dark'] .licenses-section,
+html[data-theme='dark'] .chart-container,
+html[data-theme='dark'] .dashboard-card,
+html[data-theme='dark'] .table-card,
+html[data-theme='dark'] .update-card,
+html[data-theme='dark'] .data-table-container,
+html[data-theme='dark'] .expenses-list,
+html[data-theme='dark'] .expense-form,
+html[data-theme='dark'] .gastos,
+html[data-theme='dark'] .permission-item,
+html[data-theme='dark'] .license-toolbar,
+html[data-theme='dark'] .empty-state-message,
+html[data-theme='dark'] .pagination-controls {
+  background: var(--surface) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-strong);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme='dark'] .data-table {
+  background: var(--surface);
+  border-color: var(--border-color);
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .data-table th {
+  background: var(--surface-muted);
+  color: var(--text-strong);
+  border-color: var(--border-color);
+}
+
+html[data-theme='dark'] .data-table td {
+  border-color: var(--border-color);
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .data-table tbody tr:hover,
+html[data-theme='dark'] .table-row:hover {
+  background: rgba(99, 102, 241, 0.12) !important;
+}
+
+html[data-theme='dark'] .data-table tbody tr:hover td,
+html[data-theme='dark'] .expenses-table tbody tr:hover td,
+html[data-theme='dark'] .table tbody tr:hover td,
+html[data-theme='dark'] table tbody tr:hover td,
+html[data-theme='dark'] .data-table tr:hover td,
+html[data-theme='dark'] .expenses-table tr:hover td,
+html[data-theme='dark'] .table tr:hover td {
+  background: rgba(99, 102, 241, 0.12) !important;
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .table-card-header {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .table-card-label {
+  color: var(--text-muted);
+}
+
+html[data-theme='dark'] .table-card-value {
+  color: var(--text-strong);
+}
+
+/* Campos */
+html[data-theme='dark'] input[type='text']:not(.login-simple-input),
+html[data-theme='dark'] input[type='email']:not(.login-simple-input),
+html[data-theme='dark'] input[type='password']:not(.login-simple-input),
+html[data-theme='dark'] input[type='number'],
+html[data-theme='dark'] input[type='date'],
+html[data-theme='dark'] input[type='color'],
+html[data-theme='dark'] input[type='search'],
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea {
+  background: var(--surface-muted) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] input::placeholder,
+html[data-theme='dark'] textarea::placeholder {
+  color: #64748b;
+}
+
+html[data-theme='dark'] select option {
+  background: var(--surface);
+  color: var(--text-strong);
+}
+
+/* Filtros */
+html[data-theme='dark'] .travel-filters-bar,
+html[data-theme='dark'] .vehicle-filters-bar,
+html[data-theme='dark'] .audit-filters-bar,
+html[data-theme='dark'] .filters-row.travel-filters-bar {
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-muted) 100%) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Modais */
+html[data-theme='dark'] .form-modal-content,
+html[data-theme='dark'] .change-password-modal-content {
+  background: var(--surface) !important;
+  border-color: var(--border-color);
+}
+
+html[data-theme='dark'] .form-modal-overlay {
+  background: rgba(2, 6, 23, 0.72);
+}
+
+html[data-theme='dark'] .form-modal-header {
+  border-bottom-color: var(--border-color);
+}
+
+html[data-theme='dark'] .form-modal-header h2 {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .form-modal-close {
+  background: var(--surface-muted);
+  border-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+html[data-theme='dark'] .form-modal-footer {
+  border-top-color: var(--border-color);
+}
+
+/* Botões secundários e ações */
+html[data-theme='dark'] .btn-secondary {
+  background: var(--surface-muted) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .btn-secondary:hover {
+  background: var(--surface-strong) !important;
+}
+
+html[data-theme='dark'] .page-back-btn {
+  background: var(--surface-muted);
+  border-color: var(--border-color);
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .page-back-btn:hover {
+  background: var(--surface-strong);
+  border-color: var(--theme-color, #6366f1);
+}
+
+/* Mensagens */
+html[data-theme='dark'] .success-message {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+html[data-theme='dark'] .error-message {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .loading {
+  color: var(--text-muted);
+}
+
+/* Footer */
+html[data-theme='dark'] .app-footer {
+  background: rgba(15, 23, 42, 0.9);
+  border-top-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+/* Perfil */
+html[data-theme='dark'] .user-profile-menu-dropdown {
+  background: var(--surface);
+  border-color: var(--border-color);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='dark'] .user-profile-menu-dropdown button {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .user-profile-menu-dropdown button:hover {
+  background: var(--surface-muted);
+}
+
+html[data-theme='dark'] .user-profile-camera {
+  background: var(--surface-muted);
+  color: var(--text-strong);
+}
+
+/* Dashboard */
+html[data-theme='dark'] .dashboard-card .card-content h3 {
+  color: var(--text-muted);
+}
+
+html[data-theme='dark'] .dashboard-card .card-value {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .chart-type-selector select {
+  background: var(--surface-muted);
+  color: var(--text-strong);
+}
+
+/* Tabelas de gastos / viagens */
+html[data-theme='dark'] .expenses-table,
+html[data-theme='dark'] .expenses-table-container {
+  background: var(--surface);
+  border-color: var(--border-color);
+}
+
+html[data-theme='dark'] .expenses-table th,
+html[data-theme='dark'] .expenses-table td {
+  border-color: var(--border-color);
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .navigation-header,
+html[data-theme='dark'] .nav-link {
+  color: #93c5fd;
+}
+
+html[data-theme='dark'] .nav-separator {
+  color: var(--text-muted);
+}
+
+/* User management / licenses */
+html[data-theme='dark'] .licenses-section,
+html[data-theme='dark'] .role-list-section,
+html[data-theme='dark'] .role-edit-section {
+  background: var(--surface) !important;
+}
+
+html[data-theme='dark'] .license-card,
+html[data-theme='dark'] .user-card {
+  background: var(--surface-muted);
+  border-color: var(--border-color);
+}
+
+/* Scrollbar sutil */
+html[data-theme='dark'] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 8px;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: var(--surface-muted);
+}
+
+/* Tabelas — linhas alternadas, cabeçalho e células legíveis */
+html[data-theme='dark'] .data-table,
+html[data-theme='dark'] .expenses-table,
+html[data-theme='dark'] .table,
+html[data-theme='dark'] table {
+  background: var(--surface) !important;
+  color: var(--text-strong);
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme='dark'] .data-table th,
+html[data-theme='dark'] .expenses-table th,
+html[data-theme='dark'] .table th,
+html[data-theme='dark'] table th {
+  background: var(--surface-muted) !important;
+  color: var(--text-strong) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme='dark'] .data-table td,
+html[data-theme='dark'] .expenses-table td,
+html[data-theme='dark'] .table td,
+html[data-theme='dark'] table td {
+  color: var(--text-strong) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme='dark'] .data-table tr:nth-child(even),
+html[data-theme='dark'] .expenses-table tr:nth-child(even),
+html[data-theme='dark'] .table tr:nth-child(even),
+html[data-theme='dark'] table tbody tr:nth-child(even) {
+  background-color: var(--surface-muted) !important;
+}
+
+html[data-theme='dark'] .data-table tr:nth-child(odd),
+html[data-theme='dark'] .expenses-table tr:nth-child(odd),
+html[data-theme='dark'] .table tr:nth-child(odd),
+html[data-theme='dark'] table tbody tr:nth-child(odd) {
+  background-color: var(--surface) !important;
+}
+
+html[data-theme='dark'] .data-table tr:hover,
+html[data-theme='dark'] .expenses-table tr:hover,
+html[data-theme='dark'] .table tr:hover,
+html[data-theme='dark'] table tbody tr:hover {
+  background: rgba(99, 102, 241, 0.12) !important;
+}
+
+html[data-theme='dark'] tbody tr:hover {
+  background: rgba(99, 102, 241, 0.12) !important;
+}
+
+html[data-theme='dark'] tbody tr:hover td {
+  background: rgba(99, 102, 241, 0.12) !important;
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .data-table-container,
+html[data-theme='dark'] .table-responsive,
+html[data-theme='dark'] .expenses-table-container {
+  background: transparent;
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .form-wide,
+html[data-theme='dark'] .licenses-wrapper,
+html[data-theme='dark'] .licenses-inner {
+  background: var(--surface) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .license-toolbar {
+  background: var(--surface-muted) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme='dark'] .expenses-list,
+html[data-theme='dark'] .expense-form,
+html[data-theme='dark'] .expense-add-container {
+  background: var(--surface-muted) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .update-description,
+html[data-theme='dark'] .update-date,
+html[data-theme='dark'] .novidades-footer p {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .alert-warning {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+
+html[data-theme='dark'] .container,
+html[data-theme='dark'] .form-group small,
+html[data-theme='dark'] .help-text {
+  color: var(--text-muted);
+}
+
+html[data-theme='dark'] a:not(.navbar-brand a):not(.sidebar-item a):not(.page-header-primary-btn):not(.page-header-secondary-btn):not(.notifications-item) {
+  color: #93c5fd;
+}
+
+/* Campos — sobrescreve fundos claros em CSS de componentes */
+html[data-theme='dark'] .form-group input,
+html[data-theme='dark'] .form-group select,
+html[data-theme='dark'] .form-group textarea,
+html[data-theme='dark'] .travel-details-section .form-group input,
+html[data-theme='dark'] .travel-details-section .form-group select,
+html[data-theme='dark'] .expense-field input,
+html[data-theme='dark'] .expense-field select,
+html[data-theme='dark'] .header-config-form .form-group input,
+html[data-theme='dark'] .header-config-form .form-group textarea,
+html[data-theme='dark'] .header-config-form .form-group select,
+html[data-theme='dark'] .company-data-modal input,
+html[data-theme='dark'] .company-data-modal select,
+html[data-theme='dark'] .company-data-modal textarea,
+html[data-theme='dark'] .form-modal-body input,
+html[data-theme='dark'] .form-modal-body select,
+html[data-theme='dark'] .form-modal-body textarea,
+html[data-theme='dark'] .modal-form input,
+html[data-theme='dark'] .modal-form select,
+html[data-theme='dark'] .modal-form textarea,
+html[data-theme='dark'] .travel-filters-bar input,
+html[data-theme='dark'] .travel-filters-bar select,
+html[data-theme='dark'] .vehicle-filters-bar input,
+html[data-theme='dark'] .vehicle-filters-bar select,
+html[data-theme='dark'] .audit-filters-bar input,
+html[data-theme='dark'] .audit-filters-bar select {
+  background-color: var(--surface-muted) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] input[type='file'] {
+  background: var(--surface-muted) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text-muted) !important;
+}
+
+html[data-theme='dark'] input:not(.login-simple-input):-webkit-autofill,
+html[data-theme='dark'] input:not(.login-simple-input):-webkit-autofill:hover,
+html[data-theme='dark'] input:not(.login-simple-input):-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-strong) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-muted) inset !important;
+  box-shadow: 0 0 0 1000px var(--surface-muted) inset !important;
+}
+
+/* Painéis com fundo branco fixo */
+html[data-theme='dark'] .app-container .container,
+html[data-theme='dark'] .app-container .dashboard-container,
+html[data-theme='dark'] .app-container .novidades-container {
+  background: rgba(17, 24, 39, 0.92) !important;
+  border-color: var(--border-color) !important;
+  backdrop-filter: blur(16px);
+}
+
+html[data-theme='dark'] .travels-list-section,
+html[data-theme='dark'] .travel-details-section,
+html[data-theme='dark'] .report-section,
+html[data-theme='dark'] .expenses-list,
+html[data-theme='dark'] .preview-section,
+html[data-theme='dark'] .preview-header {
+  background: var(--surface) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .expense-form,
+html[data-theme='dark'] .expense-add-container {
+  background: var(--surface-muted) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme='dark'] .expense-add-container .form-group > label,
+html[data-theme='dark'] .expense-add-container .expense-field-label {
+  color: var(--text-strong, #e2e8f0) !important;
+}
+
+html[data-theme='dark'] .expense-add-container .form-group input,
+html[data-theme='dark'] .expense-add-container .form-group select {
+  background: var(--surface, #1e293b) !important;
+  color: var(--text-strong, #e2e8f0) !important;
+  border-color: var(--border-color, #334155) !important;
+}
+
+html[data-theme='dark'] .expense-attach-btn {
+  background: var(--surface, #1e293b) !important;
+  border-color: var(--border-color, #334155) !important;
+  color: var(--text-muted, #94a3b8) !important;
+}
+
+html[data-theme='dark'] .expense-attach-btn:hover {
+  border-color: #4ade80 !important;
+  color: var(--text-strong, #e2e8f0) !important;
+}
+
+html[data-theme='dark'] .expense-attach-clear {
+  background: var(--surface, #1e293b) !important;
+  border-color: var(--border-color, #334155) !important;
+}
+
+html[data-theme='dark'] .expenses-table th {
+  background: var(--surface-muted) !important;
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .checkbox-label,
+html[data-theme='dark'] .report-section .checkbox-label {
+  color: var(--text-muted);
+}
+
+html[data-theme='dark'] .navigation-header,
+html[data-theme='dark'] .nav-separator {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .nav-link {
+  color: #93c5fd;
+}
+
+html[data-theme='dark'] .attachment-unavailable {
+  background: var(--surface-muted);
+  border-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+html[data-theme='dark'] .file-name {
+  color: #6ee7b7;
+}
+
+html[data-theme='dark'] .config-actions-bar {
+  background: var(--surface-muted);
+  border-color: var(--border-color);
+}
+
+html[data-theme='dark'] .config-smtp-fieldset,
+html[data-theme='dark'] fieldset {
+  border-color: var(--border-color);
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] legend {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .config-colors-row label,
+html[data-theme='dark'] .header-config-form label {
+  color: var(--text-muted);
+}
+
+html[data-theme='dark'] em,
+html[data-theme='dark'] .empty-state-message {
+  color: var(--text-muted);
+}
+
+/* Botões primários no escuro */
+html[data-theme='dark'] .btn-primary,
+html[data-theme='dark'] .btn-primary:hover {
+  color: #fff !important;
+}
+
+html[data-theme='dark'] .btn-info,
+html[data-theme='dark'] .btn-success.add-expense-btn {
+  color: #fff !important;
+}
+
+/* Sidebar clara do modern-theme */
+html[data-theme='dark'] .sidebar {
+  background: rgba(15, 23, 42, 0.96) !important;
+}
+
+html[data-theme='dark'] .app-footer {
+  background: rgba(15, 23, 42, 0.9) !important;
+}
+
+/* Tela de viagens */
+html[data-theme='dark'] .travel-page .travels-list-section > h3,
+html[data-theme='dark'] .travel-page .travel-details-section > h3,
+html[data-theme='dark'] .travel-page .travel-details-section > h4 {
+  color: var(--text-strong);
+  border-bottom-color: var(--border-color);
+}
+
+html[data-theme='dark'] .travel-summary-chip {
+  background: var(--surface-muted);
+  border-color: var(--border-color);
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .data-table tbody tr.travel-row--selected {
+  background: rgba(99, 102, 241, 0.2) !important;
+}
+
+html[data-theme='dark'] .travel-balance--positive {
+  color: #6ee7b7;
+}
+
+html[data-theme='dark'] .travel-balance--negative {
+  color: #fca5a5;
+}
+
+/* Modais genéricos (.modal-overlay e .modal-content) */
+html[data-theme='dark'] .modal-overlay {
+  background: rgba(2, 6, 23, 0.72) !important;
+}
+
+html[data-theme='dark'] .modal-content {
+  background: var(--surface) !important;
+  color: var(--text-color) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48) !important;
+}
+
+html[data-theme='dark'] .modal-content h1,
+html[data-theme='dark'] .modal-content h2,
+html[data-theme='dark'] .modal-content h3,
+html[data-theme='dark'] .modal-content h4,
+html[data-theme='dark'] .modal-content p,
+html[data-theme='dark'] .modal-content strong,
+html[data-theme='dark'] .modal-content label {
+  color: var(--text-strong) !important;
+}
+

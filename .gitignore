@@ -1,0 +1,36 @@
+# ===== Configurações locais e segredos =====
+**/appsettings.json
+**/appsettings.*.json
+!**/appsettings.example.json
+**/.env
+**/.env.*
+*.pfx
+*.key
+*.pem
+**/web.config
+**/web.config.*
+/CONTEXT.md
+/Program.cs
+/MigrationTool.csproj
+
+# ===== Backups, dumps e arquivos descartáveis =====
+/Backups/
+/Descartaveis/
+/controle_viagens-bkp-*.sql
+*.bak
+
+# ===== Dependências e artefatos de build =====
+bin/
+obj/
+.vs/
+.vscode/
+node_modules/
+frontend/dist/
+backend_csharp/ControleViagensAPI/wwwroot/assets/
+backend_csharp/ControleViagensAPI/wwwroot/index.html
+backend_csharp/ControleViagensAPI/wwwroot/vite.svg
+backend_csharp/ControleViagensAPI/wwwroot/uploads/
+logs/
+*.log
+app_offline.htm
+*.mp4

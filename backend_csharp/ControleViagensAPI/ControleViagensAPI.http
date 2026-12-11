@@ -1,0 +1,6 @@
+@ControleViagensAPI_HostAddress = http://192.168.1.108:5100
+
+GET {{ControleViagensAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
