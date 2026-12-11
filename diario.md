@@ -134,3 +134,6 @@
   - Criado `.gitignore` na raiz bloqueando `appsettings*.json`, `.env*`, `web.config*`, `CONTEXT.md`, `/Program.cs`, `Backups/`, `Descartaveis/`, `*.sql` de backup, `wwwroot/uploads/`, `bin/`, `obj/`, `dist/` e `node_modules/`.
   - Criado template sanitizado `backend_csharp/ControleViagensAPI/appsettings.example.json`.
   - Repositório local inicializado em `main`, sincronizado sobre `origin/main` (`db8d28b`) mantendo `README.md` e enviado via `git push -u origin main`.
+- **Documentação do Repositório (`README.md` — 2026-12-11 ~11:18):**
+  - Atualizado `README.md` com visão geral da versão `1.0.1.1`, funcionalidades, stack tecnológica (.NET 9, EF Core/Pomelo MySQL, QuestPDF, ClosedXML, React 19, TypeScript 5.8, Vite 7, Chart.js), estrutura de diretórios, guia de configuração/execução/build e notas de segurança.
+  - Enviado ao GitHub (`origin/main`).
