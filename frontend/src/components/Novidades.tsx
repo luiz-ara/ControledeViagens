@@ -6,6 +6,12 @@ import AppPageLayout from './layout/AppPageLayout';
 const Novidades: React.FC = () => {
   const updates = [
     {
+      version: '1.0.1.5',
+      date: '18/12/2026',
+      description:
+        'Correção visual no bloco Reembolsos Extras Vinculados do Editar Viagem: removida a faixa de fundo desalinhada atrás dos campos.'
+    },
+    {
       version: '1.0.1.4',
       date: '18/12/2026',
       description:

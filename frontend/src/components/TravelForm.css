@@ -1844,3 +1844,13 @@ html[data-theme='dark'] .btn-pagination-arrow {
   color: var(--shell-text, var(--text-strong));
   font-size: 0.8125rem;
 }
+
+/* O formulário inline de reembolso fica dentro de um bloco que já é card:
+   anula o "card" global de formulários (modern-theme.css) para não criar faixa interna */
+.app-container form.reimbursement-inline-form {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}

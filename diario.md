@@ -176,3 +176,8 @@
 - **Causa:** os gastos dependem do Id da viagem (anexos usam `/{id}/expenses/upload`), então só existem no modal Editar Viagem; após "Cadastrar viagem" o modal fechava e voltava à lista.
 - **Correção (`TravelForm.tsx`):** após o `POST /api/travels`, abre automaticamente o Editar Viagem da viagem criada (`handleEditTravel` com o Id retornado) com a mensagem "Viagem cadastrada! Agora lance os gastos abaixo."; aviso no modal de cadastro (`.travel-new-expenses-hint`).
 - Deploy `srv-web`: `HTTP 200`, bundle `index-BKdJkw2k.js`, startup sem erros.
+
+### 7. Faixa desalinhada em Reembolsos Extras Vinculados (v1.0.1.5 — 2026-12-18)
+- **Causa:** a regra global `.app-container form:not(...)` de `modern-theme.css` aplicava fundo/borda de card a `form.reimbursement-inline-form`, que já fica dentro de um bloco-card, gerando uma faixa escura desalinhada atrás dos campos.
+- **Correção (`TravelForm.css`):** `form.reimbursement-inline-form` com fundo transparente, sem borda/sombra/padding (o formulário do modal de reembolsos mantém seu card próprio).
+- Deploy `srv-web`: `HTTP 200`, CSS `index-DO_1fZae.css`.
