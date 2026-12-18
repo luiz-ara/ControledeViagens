@@ -105,7 +105,7 @@ html[data-theme='light'] .app-container--shell .page-header {
 }
 
 .app-container--shell .data-table tbody tr:hover {
-  background: rgba(74, 222, 128, 0.06) !important;
+  background: rgba(var(--accent-hi-rgb), 0.06) !important;
 }
 
 .app-container--shell form.filters-row,

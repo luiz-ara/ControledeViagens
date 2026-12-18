@@ -92,7 +92,7 @@
 
 .page-header-icon-btn:hover {
   color: var(--shell-text, #f4f4f5);
-  border-color: var(--shell-accent, #4ade80);
+  border-color: var(--shell-accent, var(--accent-hi));
   background: var(--shell-surface-elevated, #202229);
 }
 

@@ -59,15 +59,15 @@ html[data-theme='dark'] .manual-screen-canvas {
 }
 
 .mock-pill--indigo {
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
 }
 
 .mock-chart-box {
   height: 72px;
   margin-top: 12px;
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.15), rgba(59, 130, 246, 0.05));
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.15), rgba(var(--accent2-soft-rgb), 0.05));
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
 }
 
 .mock-input {
@@ -92,7 +92,7 @@ html[data-theme='dark'] .manual-screen-canvas {
 }
 
 .mock-btn--primary {
-  background: linear-gradient(135deg, #6366f1, #22c1c3);
+  background: linear-gradient(135deg, var(--accent), #22c1c3);
 }
 
 .mock-btn--sm {
@@ -126,7 +126,7 @@ html[data-theme='dark'] .manual-screen-canvas {
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: linear-gradient(90deg, #6366f1, #22c1c3);
+  background: linear-gradient(90deg, var(--accent), #22c1c3);
 }
 
 .mock-tag {
@@ -171,7 +171,7 @@ html[data-theme='dark'] .manual-screen-canvas {
   width: 14px;
   height: 14px;
   border-radius: 5px;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
   flex-shrink: 0;
 }
 
@@ -198,7 +198,7 @@ html[data-theme='dark'] .manual-screen-canvas {
 .mock-chart-panel {
   height: 56px;
   border-radius: 8px;
-  background: linear-gradient(180deg, rgba(59, 130, 246, 0.2), transparent);
+  background: linear-gradient(180deg, rgba(var(--accent2-soft-rgb), 0.2), transparent);
   border: 1px solid #e2e8f0;
 }
 
@@ -258,7 +258,7 @@ html[data-theme='dark'] .manual-screen-canvas {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: #6366f1;
+  background: var(--accent);
 }
 
 .mock-swatch--secondary {
@@ -291,7 +291,7 @@ html[data-theme='dark'] .manual-screen-canvas {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #22c1c3);
+  background: linear-gradient(135deg, var(--accent), #22c1c3);
 }
 
 .mock-dropdown {
@@ -309,8 +309,8 @@ html[data-theme='dark'] .manual-screen-canvas {
 }
 
 .mock-dropdown-item--active {
-  background: rgba(99, 102, 241, 0.1);
-  color: #4f46e5;
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent-strong);
 }
 
 html[data-theme='dark'] .mock-login-right,

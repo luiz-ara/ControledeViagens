@@ -156,8 +156,8 @@
   margin-top: 6px;
   padding: 4px 8px;
   border-radius: 6px;
-  background: rgba(99, 102, 241, 0.1);
-  color: var(--theme-color, #4f46e5);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--theme-color, var(--accent-strong));
   font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.35;

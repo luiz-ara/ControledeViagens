@@ -28,11 +28,13 @@ namespace ControleViagensAPI.Controllers
 
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
+        private readonly ILogger<ReportsController> _logger;
 
-        public ReportsController(ApplicationDbContext context, IWebHostEnvironment env)
+        public ReportsController(ApplicationDbContext context, IWebHostEnvironment env, ILogger<ReportsController> logger)
         {
             _context = context;
             _env = env;
+            _logger = logger;
         }
 
         private string GetDownloadUrl(string attachmentPath)
@@ -422,8 +424,10 @@ namespace ControleViagensAPI.Controllers
             var bytes = stream.ToArray();
             return File(bytes, "application/pdf", $"relatorio_viagem_{id}.pdf");
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Erro ao gerar PDF da viagem {TravelId}", id);
+                Console.WriteLine($"[PDF ERRO] Viagem {id}: {ex}");
                 return StatusCode(500, new { message = "Erro ao gerar PDF." });
             }
         }

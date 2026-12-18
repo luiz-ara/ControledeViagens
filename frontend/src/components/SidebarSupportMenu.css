@@ -41,7 +41,7 @@
 }
 
 .sidebar-submenu-link:hover {
-  background: rgba(99, 102, 241, 0.12);
+  background: rgba(var(--accent-rgb), 0.12);
 }
 
 .sidebar-submenu-link svg {

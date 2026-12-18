@@ -1,3 +1,4 @@
+import { getAuthToken } from '../utils/authSession';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_ENDPOINTS } from '../config';
@@ -67,7 +68,7 @@ const RolePermissionManagement: React.FC = () => {
     } catch {}
   }, [viewFormat]);
 
-  const token = localStorage.getItem('token');
+  const token = getAuthToken();
 
   useEffect(() => {
     if (token) {
@@ -279,7 +280,7 @@ const RolePermissionManagement: React.FC = () => {
       return;
     }
 
-    const currentToken = localStorage.getItem('accessToken') || localStorage.getItem('token');
+    const currentToken = getAuthToken();
     if (!currentToken) {
       setError('Usuário não autenticado');
       return;

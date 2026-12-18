@@ -371,7 +371,7 @@
 }
 
 .expense-attach-btn:hover {
-  border-color: var(--theme-color, #6366f1);
+  border-color: var(--theme-color, var(--accent));
   background: var(--surface-muted, #f8fafc);
   color: var(--text-strong, #0f172a);
 }
@@ -956,7 +956,7 @@ html[data-theme='dark'] .expense-attach-btn--active:hover {
 }
 
 .expenses-sort-btn:hover {
-  color: var(--theme-color, #6366f1);
+  color: var(--theme-color, var(--accent));
 }
 
 .expenses-sort-icon {
@@ -1109,7 +1109,7 @@ html[data-theme='dark'] .btn-cta-travel {
 }
 
 .travel-kpi-card--count {
-  border-left: 4px solid var(--theme-color, #6366f1);
+  border-left: 4px solid var(--theme-color, var(--accent));
 }
 
 .travel-kpi-card--expenses {
@@ -1117,7 +1117,7 @@ html[data-theme='dark'] .btn-cta-travel {
 }
 
 .travel-kpi-card--advance {
-  border-left: 4px solid #3b82f6;
+  border-left: 4px solid var(--accent2-soft);
 }
 
 .travel-kpi-label {
@@ -1179,8 +1179,8 @@ html[data-theme='dark'] .btn-cta-travel {
 
 .travel-page .travel-date-input:focus {
   outline: none;
-  border-color: var(--theme-color, #6366f1);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  border-color: var(--theme-color, var(--accent));
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
 }
 
 .travel-col-balance,
@@ -1219,8 +1219,8 @@ html[data-theme='dark'] .btn-cta-travel {
 }
 
 .travel-page .data-table tbody tr.travel-row--selected {
-  background: rgba(99, 102, 241, 0.1) !important;
-  box-shadow: inset 3px 0 0 var(--theme-color, #6366f1);
+  background: rgba(var(--accent-rgb), 0.1) !important;
+  box-shadow: inset 3px 0 0 var(--theme-color, var(--accent));
 }
 
 .travel-page .data-table tbody tr.travel-row--selected td {
@@ -1336,8 +1336,8 @@ html[data-theme='dark'] .btn-cta-travel {
 
 .btn-pagination-arrow:hover:not(:disabled) {
   background: var(--surface-muted);
-  border-color: var(--theme-color, #6366f1);
-  color: var(--theme-color, #6366f1);
+  border-color: var(--theme-color, var(--accent));
+  color: var(--theme-color, var(--accent));
 }
 
 .btn-pagination-arrow:disabled {
@@ -1447,8 +1447,8 @@ html[data-theme='dark'] .btn-pagination-arrow {
 
 .travel-page-hero-actions .travel-hero-btn--reports:hover {
   background: var(--surface-muted);
-  border-color: var(--theme-color, #6366f1);
-  color: var(--theme-color, #6366f1);
+  border-color: var(--theme-color, var(--accent));
+  color: var(--theme-color, var(--accent));
 }
 
 .travel-page-hero-actions .btn-cta-travel.travel-hero-btn {
@@ -1594,7 +1594,7 @@ html[data-theme='dark'] .btn-pagination-arrow {
 
 .app-kpi-card--clickable:hover {
   transform: translateY(-2px);
-  border-color: var(--theme-color, #6366f1);
+  border-color: var(--theme-color, var(--accent));
   box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.25);
 }
 

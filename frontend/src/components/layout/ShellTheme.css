@@ -12,7 +12,7 @@ html:not([data-theme='light']) .app-container--shell,
   --shell-text: #f4f4f5;
   --shell-muted: #a1a1aa;
   --shell-input-bg: #121318;
-  --shell-accent: #4ade80;
+  --shell-accent: var(--accent-hi);
   --shell-accent-bg: rgba(34, 197, 94, 0.14);
   --shell-card-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
 }

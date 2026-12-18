@@ -39,7 +39,7 @@
   border-radius: 6px;
   background: transparent;
   box-shadow: none;
-  color: var(--shell-accent, #4ade80);
+  color: var(--shell-accent, var(--accent-hi));
   font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
@@ -63,7 +63,7 @@
   border-radius: 8px;
   background: rgba(34, 197, 94, 0.12);
   border: 1px solid rgba(34, 197, 94, 0.3);
-  color: var(--shell-accent, #4ade80);
+  color: var(--shell-accent, var(--accent-hi));
   font-size: 0.74rem;
   font-weight: 600;
 }
@@ -90,8 +90,8 @@
 }
 
 .notifications-item--unread {
-  background: rgba(74, 222, 128, 0.06);
-  border-color: rgba(74, 222, 128, 0.16);
+  background: rgba(var(--accent-hi-rgb), 0.06);
+  border-color: rgba(var(--accent-hi-rgb), 0.16);
 }
 
 .notifications-item--read {
@@ -120,8 +120,8 @@ html[data-theme='light'] .notifications-item:hover {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(74, 222, 128, 0.14);
-  color: var(--shell-accent, #4ade80);
+  background: rgba(var(--accent-hi-rgb), 0.14);
+  color: var(--shell-accent, var(--accent-hi));
 }
 
 .notifications-item-icon--danger {
@@ -152,7 +152,7 @@ html[data-theme='light'] .notifications-item:hover {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--shell-accent, #4ade80);
+  background: var(--shell-accent, var(--accent-hi));
 }
 
 .notification-item--pending-approval .notifications-item-unread-dot {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { api } from '../api';
 import { appPath } from '../config';
+import { setAuthSession } from '../utils/authSession';
 
 const LoginTenant: React.FC = () => {
   const [tenantId, setTenantId] = useState(localStorage.getItem('lastTenantId') || '');
@@ -16,13 +17,8 @@ const LoginTenant: React.FC = () => {
       const res = await api.post('/auth/login-tenant', { tenantId, username, password });
       const data = res.data as any;
 
-      // Tokens básicos + compat
-      const at = data.accessToken || data.Token;
-      if (at) {
-        localStorage.setItem('accessToken', at);
-        localStorage.setItem('token', at); // compat com código legado
-      }
-      if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
+      // Tokens ficam apenas nos cookies HttpOnly emitidos pelo backend
+      if (data.accessToken || data.Token) setAuthSession();
 
       // Metadados
       const finalTenantId = data.tenantId || tenantId;

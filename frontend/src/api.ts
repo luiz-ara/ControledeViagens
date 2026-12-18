@@ -1,32 +1,25 @@
 import axios from 'axios';
 import { API_BASE_URL, appPath } from './config';
 import { toast } from './components/ToastBus';
+import { clearAuthSession, setAuthSession, SESSION_MARKER } from './utils/authSession';
 
 export const api = axios.create({ baseURL: `${API_BASE_URL}/api`, withCredentials: true });
 axios.defaults.withCredentials = true;
 
-function getAuth() {
-  const accessToken = localStorage.getItem('accessToken') || localStorage.getItem('token');
-  const tenantId = localStorage.getItem('tenantId');
-  return { accessToken, tenantId };
-}
-
 function clearAuthData() {
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
+  clearAuthSession();
   localStorage.removeItem('tenantId');
-  localStorage.removeItem('token');
   localStorage.removeItem('role');
   localStorage.removeItem('userId');
   localStorage.removeItem('permissions');
 }
 
-// Interceptor de requisição: injeta tokens automaticamente
+// Interceptor de requisição: autenticação via cookie HttpOnly; nunca envia o marcador de sessão como Bearer
 const requestInterceptor = (config: any) => {
-  const { accessToken, tenantId } = getAuth();
-  
-  if (accessToken && !config.headers.Authorization) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
+  const tenantId = localStorage.getItem('tenantId');
+  const authHeader = config.headers?.Authorization;
+  if (typeof authHeader === 'string' && (authHeader.includes(SESSION_MARKER) || authHeader.endsWith(' null'))) {
+    delete config.headers.Authorization;
   }
   if (tenantId && !config.headers['X-Tenant-Id']) {
     config.headers['X-Tenant-Id'] = tenantId;
@@ -38,7 +31,7 @@ api.interceptors.request.use(requestInterceptor);
 axios.interceptors.request.use(requestInterceptor);
 
 let isRefreshing = false;
-let queue: Array<(t: string) => void> = [];
+let queue: Array<() => void> = [];
 
 // Interceptor de resposta: trata expiração do token (401) e erros de servidor
 const responseInterceptorSuccess = (r: any) => r;
@@ -56,34 +49,23 @@ const responseInterceptorError = async (error: any) => {
     original._retry = true;
     
     if (isRefreshing) {
-      const token = await new Promise<string>((resolve) => queue.push(resolve));
-      original.headers.Authorization = `Bearer ${token}`;
+      await new Promise<void>((resolve) => queue.push(resolve));
+      if (original.headers) delete original.headers.Authorization;
       return original.baseURL?.includes('/api') ? api(original) : axios(original);
     }
 
-    const refreshToken = localStorage.getItem('refreshToken');
     const tenantId = localStorage.getItem('tenantId');
-
-    // Sem token de refresh, desloga e redireciona imediatamente
-    if (!refreshToken) {
-      clearAuthData();
-      window.location.href = appPath('/login');
-      return Promise.reject(error);
-    }
 
     try {
       isRefreshing = true;
-      const res = await axios.post(`${API_BASE_URL}/api/auth/refresh`, { refreshToken, tenantId });
-      const { accessToken, refreshToken: newRefresh } = res.data;
+      // refreshToken segue no cookie HttpOnly; o backend devolve novos cookies
+      await axios.post(`${API_BASE_URL}/api/auth/refresh`, { tenantId }, { withCredentials: true });
+      setAuthSession();
 
-      localStorage.setItem('accessToken', accessToken);
-      localStorage.setItem('token', accessToken); // Sincroniza chave de token legado
-      if (newRefresh) localStorage.setItem('refreshToken', newRefresh);
-
-      queue.forEach((fn) => fn(accessToken));
+      queue.forEach((fn) => fn());
       queue = [];
 
-      original.headers.Authorization = `Bearer ${accessToken}`;
+      if (original.headers) delete original.headers.Authorization;
       if (tenantId) original.headers['X-Tenant-Id'] = tenantId;
 
       return original.baseURL?.includes('/api') ? api(original) : axios(original);

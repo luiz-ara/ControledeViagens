@@ -1,3 +1,4 @@
+import { getAuthToken } from '../utils/authSession';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_ENDPOINTS } from '../config';
@@ -91,7 +92,7 @@ const UserManagement: React.FC = () => {
     } catch {}
   }, [viewFormat]);
 
-  const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+  const token = getAuthToken();
   const tenantId = localStorage.getItem('tenantId') || '';
   const toast = useToast();
 

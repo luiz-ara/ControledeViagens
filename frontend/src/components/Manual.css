@@ -67,13 +67,13 @@
 }
 
 .manual-nav button:hover {
-  background: rgba(99, 102, 241, 0.1);
-  color: var(--theme-color, #6366f1);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--theme-color, var(--accent));
 }
 
 .manual-nav button.is-active {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(34, 193, 195, 0.1));
-  color: var(--theme-color, #6366f1);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.18), rgba(34, 193, 195, 0.1));
+  color: var(--theme-color, var(--accent));
 }
 
 .manual-content {
@@ -118,7 +118,7 @@
 .manual-section-body code {
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(99, 102, 241, 0.12);
+  background: rgba(var(--accent-rgb), 0.12);
   font-size: 0.85em;
 }
 
@@ -188,7 +188,7 @@
 }
 
 .manual-required-summary a {
-  color: var(--theme-color, #6366f1);
+  color: var(--theme-color, var(--accent));
   font-weight: 600;
   text-decoration: none;
 }
@@ -327,5 +327,5 @@ html[data-theme='dark'] .manual-inline-hint {
 .manual-accordion-trigger span {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--theme-color, #6366f1);
+  color: var(--theme-color, var(--accent));
 }

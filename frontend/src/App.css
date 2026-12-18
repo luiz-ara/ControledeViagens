@@ -136,10 +136,10 @@ html, body {
   overflow-y: auto; /* Permitir rolagem vertical */
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
   backdrop-filter: blur(8px);
-  border-right: 1px solid rgba(99, 102, 241, 0.15);
+  border-right: 1px solid rgba(var(--accent-rgb), 0.15);
   /* Estilizar a barra de rolagem */
   scrollbar-width: thin;
-  scrollbar-color: rgba(99, 102, 241, 0.3) transparent;
+  scrollbar-color: rgba(var(--accent-rgb), 0.3) transparent;
 }
 
 /* Estilizar a barra de rolagem do sidebar */
@@ -152,12 +152,12 @@ html, body {
 }
 
 .sidebar::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.3);
+  background: rgba(var(--accent-rgb), 0.3);
   border-radius: 3px;
 }
 
 .sidebar::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.5);
+  background: rgba(var(--accent-rgb), 0.5);
 }
 
 .sidebar.closed {
@@ -218,8 +218,8 @@ html, body {
   min-height: 44px;
   box-sizing: border-box;
   text-align: left;
-  border: 1px solid rgba(99, 102, 241, 0.15);
-  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(var(--accent-rgb), 0.15);
+  background: rgba(var(--accent-rgb), 0.08);
   border-radius: 10px;
   cursor: pointer;
   font-size: 0.95rem;
@@ -228,10 +228,10 @@ html, body {
 
 .sidebar-item a:hover,
 .sidebar-button:hover {
-  background-color: rgba(99, 102, 241, 0.16);
-  border-color: rgba(99, 102, 241, 0.35);
+  background-color: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.35);
   transform: translateX(4px);
-  box-shadow: 0 8px 16px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 8px 16px rgba(var(--accent-rgb), 0.15);
 }
 
 .sidebar-link-with-icon,
@@ -272,7 +272,7 @@ html, body {
 }
 
 .sidebar-icon-badge--indigo {
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
 }
 
 .sidebar-icon-badge--emerald {
@@ -1362,7 +1362,7 @@ button.btn:hover {
 
 .btn-primary:hover,
 .btn-primaryentrar:hover {
-  background: linear-gradient(135deg, var(--dark-theme-color, #4f46e5), #0ea5a7);
+  background: linear-gradient(135deg, var(--dark-theme-color, var(--accent-strong)), #0ea5a7);
 }
 
 .btn-secondary {
@@ -1577,9 +1577,9 @@ html[data-theme='dark'] .btn-delete-gastos {
 }
 
 .btn-view-attachment {
-  background: linear-gradient(180deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.06));
-  border-color: rgba(59, 130, 246, 0.4);
-  color: #2563eb;
+  background: linear-gradient(180deg, rgba(var(--accent2-soft-rgb), 0.2), rgba(var(--accent2-soft-rgb), 0.06));
+  border-color: rgba(var(--accent2-soft-rgb), 0.4);
+  color: var(--accent2);
 }
 
 .btn-primaryFuncionario,
@@ -1895,7 +1895,7 @@ html[data-theme='dark'] .navbar-banner-wrap {
 
 .page-back-btn:hover {
   background: var(--surface-strong, #eef4ff);
-  border-color: var(--theme-color, #6366f1);
+  border-color: var(--theme-color, var(--accent));
   transform: translateX(-2px);
 }
 
@@ -1936,8 +1936,8 @@ html[data-theme='dark'] .navbar-banner-wrap {
 .page-loader-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(99, 102, 241, 0.2);
-  border-top-color: var(--theme-color, #6366f1);
+  border: 3px solid rgba(var(--accent-rgb), 0.2);
+  border-top-color: var(--theme-color, var(--accent));
   border-radius: 50%;
   animation: pageSpin 0.65s linear infinite;
 }
@@ -1955,7 +1955,7 @@ html[data-theme='dark'] .navbar-banner-wrap {
 
   .page-loader-spinner {
     animation: none;
-    border-top-color: var(--theme-color, #6366f1);
+    border-top-color: var(--theme-color, var(--accent));
   }
 }
 

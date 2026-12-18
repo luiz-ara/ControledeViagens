@@ -1,3 +1,4 @@
+import { getAuthToken } from '../utils/authSession';
 import { useEffect, useState, useCallback } from 'react';
 import { useQuery } from '../hooks/useQuery';
 import { API_ENDPOINTS } from '../config';
@@ -473,7 +474,7 @@ export default function AuditLogs() {
   });
   const [detailItem, setDetailItem] = useState<AuditItem | null>(null);
 
-  const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+  const token = getAuthToken();
 
   const buildParams = (withPagination: boolean) => {
     const params = new URLSearchParams();

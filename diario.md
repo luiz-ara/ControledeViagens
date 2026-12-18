@@ -137,3 +137,28 @@
 - **Documentação do Repositório (`README.md` — 2026-12-11 ~11:18):**
   - Atualizado `README.md` com visão geral da versão `1.0.1.1`, funcionalidades, stack tecnológica (.NET 9, EF Core/Pomelo MySQL, QuestPDF, ClosedXML, React 19, TypeScript 5.8, Vite 7, Chart.js), estrutura de diretórios, guia de configuração/execução/build e notas de segurança.
   - Enviado ao GitHub (`origin/main`).
+
+---
+
+## 2026-12-18 — Correção de PDF, Segurança de Sessão e Sistema de Temas (v1.0.1.2)
+
+### 1. Correção do erro 500 na geração de PDF (todas as viagens)
+- **Causa raiz:** as DLLs nativas do QuestPDF (`QuestPdfSkia.dll`, `qpdf.dll`, `libgcc_s_seh-1.dll`, `libstdc++-6.dll`, `libwinpthread-1.dll`) nunca chegaram ao servidor. A pasta `C:\publish\ControleViagens` estava obsoleta e o publish incremental não as incluía.
+- **Correção:** publish em pasta limpa (apagar `C:\publish\ControleViagens` antes de todo `dotnet publish`). `ReportsController.GetTravelPdf` passou a registrar a exceção (`ILogger` + stdout) em vez de descartá-la.
+
+### 2. Etapa 1 — Segurança
+- **Tokens fora do `localStorage`:** JWT e refresh token ficam só nos cookies HttpOnly emitidos pelo backend; o navegador guarda apenas o marcador `authSession` (`frontend/src/utils/authSession.ts`, `getAuthToken()`). O refresh usa o cookie (`RefreshRequest.RefreshToken` agora é opcional). Migração automática de quem já estava logado.
+- **Logout** chama `/api/auth/logout` (revoga refresh tokens e apaga os cookies).
+- **Content-Security-Policy** adicionada em `Program.cs` (self + Google Fonts, `data:`/`blob:` para imagens e frames).
+- **Logs:** removidos 24 `Console.WriteLine` de depuração (permissões, IDs, nomes, chaves de licença) e um `console.log` do token no `LoginForm.tsx`.
+- **`FormatException` no startup** (`Program.cs`): chaves `{}` no SQL bruto escapadas (`{{ }}`); a limpeza de senhas/tokens legados em `AuditLogs` agora executa de fato.
+- **Pendente:** aviso "Table 'auditlogs' already exists" (exige registrar `InitialCreate` em `__EFMigrationsHistory` no MySQL de produção).
+
+### 3. Etapa 2 — Sistema de temas
+- 176 cores fixas de destaque (índigo/azul/verde) convertidas em variáveis (`--accent*`, `--accent2*`, `--accent-hi*`) em 23 arquivos CSS.
+- `frontend/src/styles/themes.css`: 5 paletas via `data-palette` sobre a base `data-theme`: **Clean Corporativo** (padrão, Inter, verde-esmeralda, fundo liso), **Azul Executivo**, **Claro Clássico**, **Escuro** e **Grafite**.
+- `ThemePicker.tsx` no cabeçalho substitui o botão sol/lua; `useChartColors.ts` faz os gráficos do Painel Geral seguirem o tema.
+
+### 4. Deploy (`srv-web` — 2026-12-18)
+- Versão `1.0.1.2` registrada em `constants.ts` e `Novidades.tsx`; validado `HTTP 200`, CSP ativa, bundles `index-BtKO4aL5.js` / `index-JsoJ31bO.css`.
+- **Migrations registradas em produção (2026-12-18 ~17:34):** `__EFMigrationsHistory` tinha só `20251001_000000_BaselineManual`; inseridos `20260623205502_InitialCreate`, `20260713115614_AddIsSupervisorAndTravelApprovalEnabled` e `20261210201059_AddEmployeeReimbursements` (schema já existente). Backup e rollback em `backups/EFMigrationsHistory_20261218_173413.sql` e `backups/ROLLBACK_EFMigrationsHistory_20261218_173413.sql`. Startup sem erros nem avisos.

@@ -1,3 +1,5 @@
+import { getAuthToken, clearAuthSession } from './utils/authSession';
+import { api } from './api';
 import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink, Outlet, Navigate } from 'react-router-dom';
 import LoginForm from './components/LoginForm';
@@ -44,6 +46,7 @@ import './components/layout/AppPageBody.css';
 import './components/layout/KpiGrid.css';
 import './styles/modern-theme.css';
 import './styles/dark-theme.css';
+import './styles/themes.css';
 
 const EmployeeForm = lazy(() => import('./components/EmployeeForm'));
 const TravelForm = lazy(() => import('./components/TravelForm'));
@@ -103,7 +106,7 @@ const PrivateRoute: React.FC<{
   requiredPermissions: string[];
   authorize?: () => boolean;
 }> = ({ requiredPermissions, authorize }) => {
-  const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+  const token = getAuthToken();
   const role = localStorage.getItem('role');
 
   if (!token) return <Navigate to="/login" replace />;
@@ -144,7 +147,7 @@ function App() {
   });
   
   // Estado de autenticação baseado na presença do token
-  const [isLoggedIn, setIsLoggedIn] = useState(!!(localStorage.getItem('accessToken') || localStorage.getItem('token')));
+  const [isLoggedIn, setIsLoggedIn] = useState(!!(getAuthToken()));
   
   // Estado para modal de troca de senha
   const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
@@ -155,7 +158,7 @@ function App() {
   // Busca se o fluxo de aprovação de viagens está habilitado
   useEffect(() => {
     if (!isLoggedIn) return;
-    const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+    const token = getAuthToken();
     if (!token) return;
     const fetchApprovalEnabled = async () => {
       try {
@@ -176,7 +179,7 @@ function App() {
 
     const fetchPendingCount = async () => {
       try {
-        const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+        const token = getAuthToken();
         if (!token) return;
         const res = await axios.get(`${API_ENDPOINTS.travels}/pending-count`, {
           headers: { Authorization: `Bearer ${token}` }
@@ -239,7 +242,7 @@ function App() {
   // Verificar o status de login a cada renderização
   useEffect(() => {
     const checkLoginStatus = () => {
-      const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+      const token = getAuthToken();
       setIsLoggedIn(!!token);
     };
     
@@ -409,7 +412,7 @@ function App() {
     // Definir configuração padrão imediatamente para evitar tela em branco
     setConfig(defaultConfig);
     
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     if (!token) {
         // Se não houver token, já definimos a configuração padrão acima
         return;
@@ -451,11 +454,11 @@ function App() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+  const handleLogout = async () => {
+    // Revoga refresh tokens e apaga os cookies HttpOnly no servidor
+    try { await api.post('/auth/logout'); } catch { /* segue com logout local */ }
+    clearAuthSession();
     localStorage.removeItem('tenantId');
-    localStorage.removeItem('token');
     localStorage.removeItem('role');
     localStorage.removeItem('userId');
     localStorage.removeItem('permissions');
@@ -753,7 +756,7 @@ function App() {
 }
 
 const Home: React.FC = () => {
-  const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+  const token = getAuthToken();
 
   if (!token) {
     return <Navigate to="/login" replace />;

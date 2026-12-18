@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LuClock, LuMoon, LuPlus, LuSun } from 'react-icons/lu';
+import { LuClock, LuPlus } from 'react-icons/lu';
 import type { AppTheme } from '../../utils/theme';
 import type { AppPagePrimaryAction } from './AppPageLayout';
 import NotificationsDropdown from './NotificationsDropdown';
+import ThemePicker from './ThemePicker';
 import './PageHeader.css';
 
 interface PageHeaderProps {
@@ -31,7 +32,6 @@ function formatDateTime(now: Date): string {
 const PageHeader: React.FC<PageHeaderProps> = ({
   eyebrow,
   title,
-  theme,
   onThemeChange,
   primaryAction,
   extraActions,
@@ -50,11 +50,6 @@ const PageHeader: React.FC<PageHeaderProps> = ({
     primaryAction.visible !== false &&
     (primaryAction.to || primaryAction.onClick);
 
-  const handleThemeToggle = () => {
-    const next: AppTheme = theme === 'dark' ? 'light' : 'dark';
-    onThemeChange(next);
-  };
-
   return (
     <header className="page-header">
       <div className="page-header-titles">
@@ -66,15 +61,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
           <LuClock aria-hidden />
           <span className="page-header-datetime-text">{dateTime}</span>
         </div>
-        <button
-          type="button"
-          className="page-header-icon-btn"
-          onClick={handleThemeToggle}
-          aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
-          title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
-        >
-          {theme === 'dark' ? <LuSun aria-hidden /> : <LuMoon aria-hidden />}
-        </button>
+        <ThemePicker onThemeChange={onThemeChange} />
         <NotificationsDropdown />
         {extraActions}
         {showPrimary && primaryAction && (

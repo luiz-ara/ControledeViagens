@@ -27,8 +27,8 @@
 }
 
 .user-profile-trigger:hover {
-  background: rgba(99, 102, 241, 0.12);
-  border-color: rgba(99, 102, 241, 0.25);
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: rgba(var(--accent-rgb), 0.25);
 }
 
 .user-profile-avatar {
@@ -38,8 +38,8 @@
   height: 44px;
   border-radius: 50%;
   overflow: hidden;
-  background: linear-gradient(135deg, #6366f1, #22c1c3);
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  background: linear-gradient(135deg, var(--accent), #22c1c3);
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.35);
 }
 
 .user-profile-avatar img {
@@ -134,7 +134,7 @@
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
-  color: #6366f1;
+  color: var(--accent);
 }
 
 .user-profile-menu-dropdown button:hover {

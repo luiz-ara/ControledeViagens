@@ -1,7 +1,7 @@
 :root {
-  --theme-color: #6366f1;
-  --dark-theme-color: #4f46e5;
-  --theme-gradient-start: #6366f1;
+  --theme-color: var(--accent);
+  --dark-theme-color: var(--accent-strong);
+  --theme-gradient-start: var(--accent);
   --theme-gradient-end: #22c1c3;
   --secondary-color: #64748b;
   --secondary-dark-color: #475569;
@@ -959,8 +959,8 @@ html[data-theme='dark'] .cards-grid-layout .table-card {
 
 .cards-grid-layout .table-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 20px -8px rgba(99, 102, 241, 0.15), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
-  border-color: var(--theme-color, #6366f1);
+  box-shadow: 0 12px 20px -8px rgba(var(--accent-rgb), 0.15), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+  border-color: var(--theme-color, var(--accent));
 }
 
 .cards-grid-layout .table-card-header {

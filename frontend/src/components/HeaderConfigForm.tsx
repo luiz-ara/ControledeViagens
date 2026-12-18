@@ -1,3 +1,4 @@
+import { getAuthToken } from '../utils/authSession';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_ENDPOINTS } from '../config';
@@ -75,7 +76,7 @@ const HeaderConfigForm: React.FC = () => {
   const [configTab, setConfigTab] = useState<'general' | 'company' | 'license'>('general');
   const [addingDocType, setAddingDocType] = useState<boolean>(false);
   const [newDocTypeName, setNewDocTypeName] = useState<string>('');
-  const token = localStorage.getItem('token');
+  const token = getAuthToken();
   const userRole = localStorage.getItem('role');
 
   useEffect(() => {

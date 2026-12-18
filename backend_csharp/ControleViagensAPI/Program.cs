@@ -224,6 +224,12 @@ var builder = WebApplication.CreateBuilder(args);
                 headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
                 headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
                 headers["X-XSS-Protection"] = "0";
+                headers["Content-Security-Policy"] =
+                    "default-src 'self'; script-src 'self'; " +
+                    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+                    "font-src 'self' data: https://fonts.gstatic.com; " +
+                    "img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob:; " +
+                    "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
                 headers.Remove("Server");
                 headers.Remove("X-Powered-By");
                 return Task.CompletedTask;
@@ -433,7 +439,7 @@ var builder = WebApplication.CreateBuilder(args);
                     await context.Database.ExecuteSqlRawAsync(
                         "DELETE FROM `AuditLogs` WHERE LOWER(`TableName`) = 'refreshtokens';");
                     await context.Database.ExecuteSqlRawAsync(
-                        "UPDATE `AuditLogs` SET `ChangesJson` = '{\"redacted\":true}' WHERE LOWER(`TableName`) = 'users' AND (`ChangesJson` LIKE '%\"Password\"%' OR `ChangesJson` LIKE '%\"PasswordResetToken\"%');");
+                        "UPDATE `AuditLogs` SET `ChangesJson` = '{{\"redacted\":true}}' WHERE LOWER(`TableName`) = 'users' AND (`ChangesJson` LIKE '%\"Password\"%' OR `ChangesJson` LIKE '%\"PasswordResetToken\"%');");
                 }
                 catch (Exception cleanEx)
                 {

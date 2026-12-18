@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Security.Claims;
@@ -42,13 +42,11 @@ namespace ControleViagensAPI.Controllers
             if (req.ExpiryDate.HasValue)
             {
                 expiresAt = req.ExpiryDate.Value;
-                Console.WriteLine($"🗓️ Usando data específica: {expiresAt}");
             }
             else
             {
                 var days = req.Days ?? 365;
                 expiresAt = DateTime.UtcNow.AddDays(days);
-                Console.WriteLine($"📅 Usando dias: {days} → {expiresAt}");
             }
             
             var license = new UserLicense
@@ -61,7 +59,6 @@ namespace ControleViagensAPI.Controllers
                 ExpiresAt = expiresAt
             };
             
-            Console.WriteLine($"💾 Salvando licença: {license.LicenseKey} → Expira: {license.ExpiresAt}");
             _db.UserLicenses.Add(license);
             await _db.SaveChangesAsync();
             return Ok(license);
@@ -91,13 +88,11 @@ namespace ControleViagensAPI.Controllers
             if (req.ExpiryDate.HasValue)
             {
                 lic.ExpiresAt = req.ExpiryDate.Value;
-                Console.WriteLine($"🔄 Renovando para data específica: {lic.ExpiresAt}");
             }
             else
             {
                 var days = req.Days ?? 365;
                 lic.ExpiresAt = DateTime.UtcNow.AddDays(days);
-                Console.WriteLine($"🔄 Renovando por {days} dias: {lic.ExpiresAt}");
             }
             
             lic.UpdatedAt = DateTime.UtcNow;

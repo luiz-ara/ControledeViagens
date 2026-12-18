@@ -114,8 +114,8 @@
 
 .license-btn-copy:hover {
   background: var(--surface-muted);
-  border-color: var(--theme-color, #6366f1);
-  color: var(--theme-color, #6366f1);
+  border-color: var(--theme-color, var(--accent));
+  color: var(--theme-color, var(--accent));
 }
 
 .license-metrics {
@@ -225,8 +225,8 @@
 
 .license-renew-mode button.license-renew-mode--active {
   background: var(--surface-strong);
-  border-color: var(--theme-color, #6366f1);
-  color: var(--theme-color, #6366f1);
+  border-color: var(--theme-color, var(--accent));
+  color: var(--theme-color, var(--accent));
 }
 
 .license-actions {

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
@@ -237,7 +237,6 @@ namespace ControleViagensAPI.Controllers
             }
 
             // Log para debug
-            Console.WriteLine($"[ConfigController] UpdateConfig recebido - TimeoutMinutes: {config.TimeoutMinutes}");
 
             var existingConfig = await _context.Configurations.FirstOrDefaultAsync();
             if (existingConfig == null)
@@ -255,7 +254,6 @@ namespace ControleViagensAPI.Controllers
                 config.ReportTitle = config.ReportTitle ?? "Controle de gastos de viagens";
                 config.TimeoutMinutes = config.TimeoutMinutes ?? 1;
                 ApplySmtpFields(config, config, overwritePassword: true);
-                Console.WriteLine($"[ConfigController] Nova configuração criada - TimeoutMinutes salvo: {config.TimeoutMinutes}");
                 config.CreatedAt = System.DateTime.UtcNow;
                 config.UpdatedAt = System.DateTime.UtcNow;
                 _context.Configurations.Add(config);
@@ -280,7 +278,6 @@ namespace ControleViagensAPI.Controllers
                 }
                 existingConfig.TravelApprovalEnabled = config.TravelApprovalEnabled;
                 ApplySmtpFields(existingConfig, config, overwritePassword: false);
-                Console.WriteLine($"[ConfigController] Configuração atualizada - TimeoutMinutes: {oldTimeout} -> {existingConfig.TimeoutMinutes}, TravelApprovalEnabled: {existingConfig.TravelApprovalEnabled}");
                 existingConfig.UpdatedAt = System.DateTime.UtcNow;
             }
 

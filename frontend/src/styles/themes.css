@@ -1,0 +1,305 @@
+/**
+ * Sistema de temas (paletas) — carregado por último em App.tsx.
+ * data-theme  = base clara/escura (todo o CSS legado depende dela)
+ * data-palette = paleta escolhida pelo usuário (sobrescreve tokens)
+ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* Tokens de destaque — valores padrão = cores originais do sistema */
+:root {
+  --accent: #6366f1;
+  --accent-strong: #4f46e5;
+  --accent-soft: #818cf8;
+  --accent-rgb: 99, 102, 241;
+  --accent2: #2563eb;
+  --accent2-soft: #3b82f6;
+  --accent2-light: #60a5fa;
+  --accent2-rgb: 37, 99, 235;
+  --accent2-soft-rgb: 59, 130, 246;
+  --accent-hi: #4ade80;
+  --accent-hi-rgb: 74, 222, 128;
+}
+
+/* ============ 1. Clean Corporativo (claro, verde-esmeralda) ============ */
+html[data-palette='corporate'] {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --accent: #059669;
+  --accent-strong: #047857;
+  --accent-soft: #10b981;
+  --accent-rgb: 5, 150, 105;
+  --accent2: #047857;
+  --accent2-soft: #059669;
+  --accent2-light: #34d399;
+  --accent2-rgb: 4, 120, 87;
+  --accent2-soft-rgb: 5, 150, 105;
+  --accent-hi: #059669;
+  --accent-hi-rgb: 5, 150, 105;
+  --app-bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-muted: #f9fafb;
+  --surface-strong: #ecfdf5;
+  --border-color: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text-strong: #111827;
+  --text-muted: #6b7280;
+  --radius-ui: 10px;
+  --radius-lg: 12px;
+  --shadow-soft: 0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 12px -2px rgba(17, 24, 39, 0.06);
+  --shadow-hover: 0 2px 4px rgba(17, 24, 39, 0.05), 0 12px 24px -6px rgba(17, 24, 39, 0.1);
+}
+
+html[data-palette='corporate'][data-theme]:has(.app-container--shell),
+html[data-palette='corporate'][data-theme] .app-container--shell {
+  --shell-bg: #f5f7fa;
+  --shell-surface: #ffffff;
+  --shell-surface-elevated: #f9fafb;
+  --shell-border: #e5e7eb;
+  --shell-text: #111827;
+  --shell-muted: #6b7280;
+  --shell-input-bg: #ffffff;
+  --shell-accent: #059669;
+  --shell-accent-bg: rgba(5, 150, 105, 0.08);
+  --shell-card-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 12px -2px rgba(17, 24, 39, 0.06);
+  --app-bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-muted: #f9fafb;
+  --surface-strong: #ecfdf5;
+  --border-color: #e5e7eb;
+  --text-strong: #111827;
+  --text-muted: #6b7280;
+}
+
+/* Visual limpo: fundo liso, sem vidro/gradientes */
+html[data-palette='corporate'] body,
+html[data-palette='corporate']:has(.app-container--shell) body {
+  background: var(--app-bg) !important;
+  background-image: none !important;
+}
+
+html[data-palette='corporate'] .app-container .container,
+html[data-palette='corporate'] .app-container .dashboard-container,
+html[data-palette='corporate'] .app-container .novidades-container {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ============ 2. Azul Executivo (claro, azul) ============ */
+html[data-palette='executive'] {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --accent: #1d4ed8;
+  --accent-strong: #1e40af;
+  --accent-soft: #3b82f6;
+  --accent-rgb: 29, 78, 216;
+  --accent2: #1d4ed8;
+  --accent2-soft: #2563eb;
+  --accent2-light: #93c5fd;
+  --accent2-rgb: 29, 78, 216;
+  --accent2-soft-rgb: 37, 99, 235;
+  --accent-hi: #2563eb;
+  --accent-hi-rgb: 37, 99, 235;
+  --app-bg: #f3f6fb;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-strong: #eff6ff;
+  --border-color: #e2e8f0;
+  --text-strong: #0f172a;
+  --text-muted: #64748b;
+}
+
+html[data-palette='executive'][data-theme]:has(.app-container--shell),
+html[data-palette='executive'][data-theme] .app-container--shell {
+  --shell-bg: #f3f6fb;
+  --shell-surface: #ffffff;
+  --shell-surface-elevated: #f8fafc;
+  --shell-border: #e2e8f0;
+  --shell-text: #0f172a;
+  --shell-muted: #64748b;
+  --shell-input-bg: #ffffff;
+  --shell-accent: #1d4ed8;
+  --shell-accent-bg: rgba(29, 78, 216, 0.08);
+  --app-bg: #f3f6fb;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-strong: #eff6ff;
+  --border-color: #e2e8f0;
+  --text-strong: #0f172a;
+  --text-muted: #64748b;
+}
+
+html[data-palette='executive'] body,
+html[data-palette='executive']:has(.app-container--shell) body {
+  background: var(--app-bg) !important;
+  background-image: none !important;
+}
+
+/* ============ 3. Grafite (escuro, verde-água) ============ */
+html[data-palette='graphite'] {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --accent: #14b8a6;
+  --accent-strong: #0d9488;
+  --accent-soft: #5eead4;
+  --accent-rgb: 20, 184, 166;
+  --accent2: #0ea5e9;
+  --accent2-soft: #38bdf8;
+  --accent2-light: #7dd3fc;
+  --accent2-rgb: 14, 165, 233;
+  --accent2-soft-rgb: 56, 189, 248;
+  --accent-hi: #2dd4bf;
+  --accent-hi-rgb: 45, 212, 191;
+  --app-bg: #16181d;
+  --surface: #1e2128;
+  --surface-muted: #252932;
+  --surface-strong: #2b303a;
+  --border-color: #323743;
+  --text-strong: #e6e8ec;
+  --text-muted: #9aa1ad;
+}
+
+html[data-palette='graphite'][data-theme]:has(.app-container--shell),
+html[data-palette='graphite'][data-theme] .app-container--shell {
+  --shell-bg: #16181d;
+  --shell-surface: #1e2128;
+  --shell-surface-elevated: #252932;
+  --shell-border: #323743;
+  --shell-text: #e6e8ec;
+  --shell-muted: #9aa1ad;
+  --shell-input-bg: #1a1d23;
+  --shell-accent: #2dd4bf;
+  --shell-accent-bg: rgba(45, 212, 191, 0.12);
+  --app-bg: #16181d;
+  --surface: #1e2128;
+  --surface-muted: #252932;
+  --border-color: #323743;
+  --text-strong: #e6e8ec;
+  --text-muted: #9aa1ad;
+}
+
+html[data-palette='graphite'] body,
+html[data-palette='graphite']:has(.app-container--shell) body {
+  background: var(--app-bg) !important;
+  background-image: none !important;
+}
+
+/* ============ Refinos comuns a todos os temas ============ */
+body {
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.55);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.22);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong, #cbd5e1) transparent;
+}
+
+/* ============ Seletor de temas ============ */
+.theme-picker {
+  position: relative;
+  display: inline-flex;
+}
+
+.theme-picker-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  min-width: 240px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--shell-surface, var(--surface));
+  border: 1px solid var(--shell-border, var(--border-color));
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.35);
+  animation: themePickerIn 0.14s ease-out;
+}
+
+@keyframes themePickerIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.theme-picker-title {
+  padding: 8px 10px 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--shell-muted, var(--text-muted));
+}
+
+.theme-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--shell-text, var(--text-strong));
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-picker-item:hover,
+.theme-picker-item:focus-visible {
+  background: var(--shell-accent-bg, rgba(var(--accent-rgb), 0.08));
+}
+
+.theme-picker-item.is-active {
+  font-weight: 600;
+}
+
+.theme-picker-swatch {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 34px;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(127, 127, 127, 0.3);
+}
+
+.theme-picker-swatch span {
+  flex: 1;
+}
+
+.theme-picker-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.theme-picker-label small {
+  font-size: 0.72rem;
+  color: var(--shell-muted, var(--text-muted));
+  font-weight: 400;
+}
+
+.theme-picker-check {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+  .theme-picker-menu {
+    position: fixed;
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    min-width: 0;
+  }
+}

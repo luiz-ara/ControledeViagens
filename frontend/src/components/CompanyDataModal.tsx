@@ -1,3 +1,4 @@
+import { getAuthToken } from '../utils/authSession';
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { API_ENDPOINTS, getAppBasename } from '../config';
@@ -59,7 +60,7 @@ const CompanyDataModal: React.FC<CompanyDataModalProps> = ({
   embedded = false,
 }) => {
   const toast = useToast();
-  const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+  const token = getAuthToken();
   const [config, setConfig] = useState<CompanyConfig>({
     companyName: '',
     companyLogo: '',

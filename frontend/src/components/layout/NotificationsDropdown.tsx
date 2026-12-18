@@ -1,3 +1,4 @@
+import { getAuthToken } from '../../utils/authSession';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LuBell, LuBookOpen, LuCheck, LuSparkles } from 'react-icons/lu';
@@ -62,12 +63,12 @@ const NotificationsDropdown: React.FC = () => {
   const [pendingCount, setPendingCount] = useState(0);
   const [feedback, setFeedback] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
-  const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+  const token = getAuthToken();
 
   const fetchPending = useCallback(async () => {
     if (!token) return;
     try {
-      const configRes = await fetch(API_ENDPOINTS.config, { headers: { Authorization: `Bearer ${token}` } });
+      const configRes = await fetch(API_ENDPOINTS.config, { credentials: 'include' });
       if (configRes.ok) {
         const configData = await configRes.json();
         const enabled = configData.travelApprovalEnabled ?? configData.TravelApprovalEnabled ?? true;
@@ -77,7 +78,7 @@ const NotificationsDropdown: React.FC = () => {
         }
       }
       const res = await fetch(`${API_ENDPOINTS.travels}/pending-count`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (res.ok) {
         const data = await res.json();

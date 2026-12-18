@@ -1,3 +1,4 @@
+import { getAuthToken } from '../utils/authSession';
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { API_ENDPOINTS } from '../config';
@@ -30,7 +31,7 @@ const SmtpConfigModal: React.FC<SmtpConfigModalProps> = ({ isOpen, onClose, init
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const token = localStorage.getItem('token');
+  const token = getAuthToken();
 
   useEffect(() => {
     if (isOpen) {

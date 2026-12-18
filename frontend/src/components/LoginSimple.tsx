@@ -1,3 +1,4 @@
+import { getAuthToken, setAuthSession } from '../utils/authSession';
 import React, { useEffect, useState } from 'react';
 import {
   FaArrowRight,
@@ -62,7 +63,7 @@ const LoginSimple: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+    const token = getAuthToken();
     if (token) {
       window.location.href = appPath('/');
     }
@@ -107,12 +108,8 @@ const LoginSimple: React.FC = () => {
       const res = await api.post('/auth/login-simple', { username, password });
       const data = res.data as any;
 
-      const at = data.accessToken || data.Token;
-      if (at) {
-        localStorage.setItem('accessToken', at);
-        localStorage.setItem('token', at);
-      }
-      if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
+      // Tokens ficam apenas nos cookies HttpOnly emitidos pelo backend
+      if (data.accessToken || data.Token) setAuthSession();
 
       const finalTenantId = data.tenantId;
       if (finalTenantId) {

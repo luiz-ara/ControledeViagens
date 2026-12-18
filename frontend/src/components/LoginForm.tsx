@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { API_ENDPOINTS, appPath } from '../config';
+import { setAuthSession } from '../utils/authSession';
 import { getErrorMessage } from '../types/axios-error';
 import './LoginForm.css';
 import { useToast } from './Toast';
@@ -58,10 +59,8 @@ const LoginForm: React.FC = () => {
         password,
       });
       
-      console.log('Resposta do login:', response.data);
-      
-      // Armazenar token de autenticação
-      localStorage.setItem('token', response.data.token);
+      // Tokens ficam apenas nos cookies HttpOnly emitidos pelo backend
+      if (response.data.token) setAuthSession();
       if (response.data.id) {
         localStorage.setItem('userId', response.data.id.toString());
       }

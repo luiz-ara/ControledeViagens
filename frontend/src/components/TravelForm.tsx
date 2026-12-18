@@ -1,3 +1,4 @@
+import { getAuthToken } from '../utils/authSession';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
@@ -79,7 +80,7 @@ interface Employee {
 }
 
 const TravelForm: React.FC = () => {
-  const token = localStorage.getItem('token');
+  const token = getAuthToken();
   const location = useLocation();
   const userRole = localStorage.getItem('role');
   const loggedInUserId = parseInt(localStorage.getItem('userId') || '0', 10);

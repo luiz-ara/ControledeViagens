@@ -1,3 +1,4 @@
+import { getAuthToken } from '../utils/authSession';
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { API_ENDPOINTS } from '../config';
@@ -52,7 +53,7 @@ const VehicleManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [message, setMessage] = useState<string>('');
   const [error, setError] = useState<string>('');
-  const token = localStorage.getItem('token');
+  const token = getAuthToken();
   const toast = useToast();
 
   const canCreate = hasPermission('vehicles:create');

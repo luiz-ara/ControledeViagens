@@ -29,9 +29,9 @@
   height: 2.75rem;
   flex-shrink: 0;
   border-radius: 14px;
-  background: linear-gradient(135deg, var(--theme-gradient-start, #6366f1), var(--theme-gradient-end, #22c1c3));
+  background: linear-gradient(135deg, var(--theme-gradient-start, var(--accent)), var(--theme-gradient-end, #22c1c3));
   color: #fff;
-  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 10px 24px rgba(var(--accent-rgb), 0.28);
 }
 
 .config-tabs {
@@ -62,8 +62,8 @@
 }
 
 .config-tab--active {
-  color: var(--theme-color, #6366f1);
-  border-bottom-color: var(--theme-color, #6366f1);
+  color: var(--theme-color, var(--accent));
+  border-bottom-color: var(--theme-color, var(--accent));
   background: var(--surface);
 }
 

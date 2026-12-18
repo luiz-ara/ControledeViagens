@@ -6,6 +6,12 @@ import AppPageLayout from './layout/AppPageLayout';
 const Novidades: React.FC = () => {
   const updates = [
     {
+      version: '1.0.1.2',
+      date: '18/12/2026',
+      description:
+        'Seletor de temas no cabeçalho (ícone de paleta) com 5 opções: Clean Corporativo (novo padrão), Azul Executivo, Claro Clássico, Escuro e Grafite, com gráficos do Painel Geral acompanhando as cores do tema; correção da geração de PDFs de prestação de contas (erro 500); reforço de segurança da sessão (tokens de acesso mantidos apenas em cookies protegidos, logout encerrando a sessão no servidor e política de segurança de conteúdo).'
+    },
+    {
       version: '1.0.1.1',
       date: '11/12/2026',
       description:

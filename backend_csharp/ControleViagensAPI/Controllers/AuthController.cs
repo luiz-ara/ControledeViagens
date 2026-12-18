@@ -262,7 +262,7 @@ namespace ControleViagensAPI.Controllers
             });
         }
 
-        public record RefreshRequest(string RefreshToken, Guid TenantId);
+        public record RefreshRequest(string? RefreshToken, Guid TenantId);
 
         private async Task RevokeUserRefreshTokensAsync(int userId)
         {

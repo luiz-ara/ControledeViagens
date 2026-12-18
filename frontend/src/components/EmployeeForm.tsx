@@ -1,3 +1,4 @@
+import { getAuthToken } from '../utils/authSession';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_ENDPOINTS } from '../config';
@@ -67,7 +68,7 @@ const EmployeeForm: React.FC = () => {
     } catch {}
   }, [viewFormat]);
 
-  const token = localStorage.getItem('token');
+  const token = getAuthToken();
   const userRole = localStorage.getItem('role'); // Role name do JWT
   const loggedInUserId = parseInt(localStorage.getItem('userId') || '0', 10);
   const canUpdateEmployee = hasPermission('employees:update');

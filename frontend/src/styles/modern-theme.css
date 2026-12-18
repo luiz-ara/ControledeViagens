@@ -31,7 +31,7 @@ body {
   font-family: var(--font-sans);
   background-color: var(--app-bg);
   background-image:
-    radial-gradient(ellipse 120% 80% at 0% -20%, rgba(99, 102, 241, 0.12), transparent 50%),
+    radial-gradient(ellipse 120% 80% at 0% -20%, rgba(var(--accent-rgb), 0.12), transparent 50%),
     radial-gradient(ellipse 80% 60% at 100% 0%, rgba(34, 193, 195, 0.1), transparent 45%),
     linear-gradient(180deg, #f4f7fb 0%, #eef2f8 100%);
   color: var(--text-strong);
@@ -168,8 +168,8 @@ form button.btn-primary[type='submit'],
 .form-modal-footer .btn-primary {
   background: linear-gradient(
     135deg,
-    var(--theme-gradient-start, var(--theme-color, #6366f1)) 0%,
-    var(--theme-color, #6366f1) 52%,
+    var(--theme-gradient-start, var(--theme-color, var(--accent))) 0%,
+    var(--theme-color, var(--accent)) 52%,
     var(--theme-gradient-end, #22c1c3) 100%
   ) !important;
   border: none !important;
@@ -248,7 +248,7 @@ table.data-table.veiculo {
 html[data-theme='dark'] .data-table tbody tr:hover td,
 html[data-theme='dark'] .expenses-table tbody tr:hover td,
 html[data-theme='dark'] .table tbody tr:hover td {
-  background: rgba(99, 102, 241, 0.12) !important;
+  background: rgba(var(--accent-rgb), 0.12) !important;
   color: var(--text-strong) !important;
 }
 
@@ -309,7 +309,7 @@ html[data-theme='dark'] .table tbody tr:hover td {
 .sidebar-item a:hover,
 .sidebar-button:hover {
   background: var(--surface-strong) !important;
-  color: var(--theme-color, #6366f1) !important;
+  color: var(--theme-color, var(--accent)) !important;
 }
 
 /* Header */

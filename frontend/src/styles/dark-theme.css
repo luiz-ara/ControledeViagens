@@ -20,7 +20,7 @@ html[data-theme='dark'] {
 html[data-theme='dark'] body {
   background-color: var(--app-bg);
   background-image:
-    radial-gradient(ellipse 120% 80% at 0% -20%, rgba(99, 102, 241, 0.15), transparent 50%),
+    radial-gradient(ellipse 120% 80% at 0% -20%, rgba(var(--accent-rgb), 0.15), transparent 50%),
     radial-gradient(ellipse 80% 60% at 100% 0%, rgba(34, 193, 195, 0.08), transparent 45%),
     linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
   color: var(--text-strong);
@@ -80,8 +80,8 @@ html[data-theme='dark'] .user-profile-trigger {
 html[data-theme='dark'] .sidebar-item a:hover,
 html[data-theme='dark'] .sidebar-button:hover,
 html[data-theme='dark'] .user-profile-trigger:hover {
-  background-color: rgba(99, 102, 241, 0.2);
-  border-color: rgba(99, 102, 241, 0.35);
+  background-color: rgba(var(--accent-rgb), 0.2);
+  border-color: rgba(var(--accent-rgb), 0.35);
   color: #f1f5f9;
 }
 
@@ -140,7 +140,7 @@ html[data-theme='dark'] .data-table td {
 
 html[data-theme='dark'] .data-table tbody tr:hover,
 html[data-theme='dark'] .table-row:hover {
-  background: rgba(99, 102, 241, 0.12) !important;
+  background: rgba(var(--accent-rgb), 0.12) !important;
 }
 
 html[data-theme='dark'] .data-table tbody tr:hover td,
@@ -150,7 +150,7 @@ html[data-theme='dark'] table tbody tr:hover td,
 html[data-theme='dark'] .data-table tr:hover td,
 html[data-theme='dark'] .expenses-table tr:hover td,
 html[data-theme='dark'] .table tr:hover td {
-  background: rgba(99, 102, 241, 0.12) !important;
+  background: rgba(var(--accent-rgb), 0.12) !important;
   color: var(--text-strong) !important;
 }
 
@@ -248,7 +248,7 @@ html[data-theme='dark'] .page-back-btn {
 
 html[data-theme='dark'] .page-back-btn:hover {
   background: var(--surface-strong);
-  border-color: var(--theme-color, #6366f1);
+  border-color: var(--theme-color, var(--accent));
 }
 
 /* Mensagens */
@@ -404,15 +404,15 @@ html[data-theme='dark'] .data-table tr:hover,
 html[data-theme='dark'] .expenses-table tr:hover,
 html[data-theme='dark'] .table tr:hover,
 html[data-theme='dark'] table tbody tr:hover {
-  background: rgba(99, 102, 241, 0.12) !important;
+  background: rgba(var(--accent-rgb), 0.12) !important;
 }
 
 html[data-theme='dark'] tbody tr:hover {
-  background: rgba(99, 102, 241, 0.12) !important;
+  background: rgba(var(--accent-rgb), 0.12) !important;
 }
 
 html[data-theme='dark'] tbody tr:hover td {
-  background: rgba(99, 102, 241, 0.12) !important;
+  background: rgba(var(--accent-rgb), 0.12) !important;
   color: var(--text-strong) !important;
 }
 
@@ -556,7 +556,7 @@ html[data-theme='dark'] .expense-attach-btn {
 }
 
 html[data-theme='dark'] .expense-attach-btn:hover {
-  border-color: #4ade80 !important;
+  border-color: var(--accent-hi) !important;
   color: var(--text-strong, #e2e8f0) !important;
 }
 
@@ -654,7 +654,7 @@ html[data-theme='dark'] .travel-summary-chip {
 }
 
 html[data-theme='dark'] .data-table tbody tr.travel-row--selected {
-  background: rgba(99, 102, 241, 0.2) !important;
+  background: rgba(var(--accent-rgb), 0.2) !important;
 }
 
 html[data-theme='dark'] .travel-balance--positive {

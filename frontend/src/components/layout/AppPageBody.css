@@ -110,8 +110,8 @@
 .app-page .form-group select:focus,
 .app-page .form-group textarea:focus {
   outline: none;
-  border-color: var(--shell-accent, #4ade80) !important;
-  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16) !important;
+  border-color: var(--shell-accent, var(--accent-hi)) !important;
+  box-shadow: 0 0 0 3px rgba(var(--accent-hi-rgb), 0.16) !important;
 }
 
 .app-page .btn-primary,
@@ -156,7 +156,7 @@
 }
 
 .app-page .page-header-secondary-btn:hover {
-  border-color: var(--shell-accent, #4ade80);
+  border-color: var(--shell-accent, var(--accent-hi));
   background: var(--shell-surface-elevated, #202229);
 }
 
@@ -200,7 +200,7 @@
 }
 
 .app-page .data-table tbody tr:hover {
-  background: rgba(74, 222, 128, 0.05);
+  background: rgba(var(--accent-hi-rgb), 0.05);
 }
 
 .app-page .btn-edit,

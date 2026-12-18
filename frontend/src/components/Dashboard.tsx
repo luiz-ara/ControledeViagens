@@ -12,6 +12,7 @@ import { API_ENDPOINTS } from '../config';
 import { getErrorMessage } from '../types/axios-error';
 import { hasPermission } from '../utils/permissions';
 import AppPageLayout from './layout/AppPageLayout';
+import { useChartColors } from '../hooks/useChartColors';
 import './Dashboard.css';
 import './layout/KpiGrid.css';
 
@@ -31,6 +32,7 @@ interface DashboardData {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ token }) => {
+  const chart = useChartColors();
   const canNewTravel = useMemo(() => hasPermission('travels:create'), []);
 
   const [dashboardData, setDashboardData] = useState<DashboardData>({
@@ -130,11 +132,11 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
         label: 'Gastos Mensais',
         data: dashboardData.monthlyExpenses.map((item) => Number(item.total) || 0),
         fill: true,
-        borderColor: '#6879E3',
-        backgroundColor: 'rgba(104, 121, 227, 0.12)',
+        borderColor: chart.accent,
+        backgroundColor: chart.accentFill,
         borderWidth: 3,
         tension: 0.35,
-        pointBackgroundColor: '#6879E3',
+        pointBackgroundColor: chart.accent,
         pointRadius: 4.5,
         pointHoverRadius: 6,
       },
@@ -155,15 +157,15 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
     scales: {
       y: {
         beginAtZero: true,
-        grid: { color: 'rgba(255,255,255,0.06)' },
+        grid: { color: chart.grid },
         ticks: {
-          color: '#a1a1aa',
+          color: chart.text,
           callback: (value: any) => formatCurrency(value)
         }
       },
       x: {
         grid: { display: false },
-        ticks: { color: '#a1a1aa' }
+        ticks: { color: chart.text }
       }
     }
   };
@@ -179,14 +181,14 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
           ? dashboardData.expensesByDocumentType.map(item => item.total)
           : [0],
         backgroundColor: [
-          'rgba(104, 121, 227, 0.7)',
+          chart.accentA70,
           'rgba(255, 99, 132, 0.7)',
           'rgba(75, 192, 192, 0.7)',
           'rgba(255, 205, 86, 0.7)',
           'rgba(153, 102, 255, 0.7)'
         ],
         borderColor: [
-          'rgba(104, 121, 227, 1)',
+          chart.accent,
           'rgba(255, 99, 132, 1)',
           'rgba(75, 192, 192, 1)',
           'rgba(255, 205, 86, 1)',
@@ -203,7 +205,7 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
     plugins: {
       legend: {
         position: 'right' as const,
-        labels: { color: '#a1a1aa', font: { size: 10 } }
+        labels: { color: chart.text, font: { size: 10 } }
       },
       tooltip: {
         callbacks: {
@@ -246,15 +248,15 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
     scales: {
       x: {
         beginAtZero: true,
-        grid: { color: 'rgba(255,255,255,0.06)' },
+        grid: { color: chart.grid },
         ticks: {
-          color: '#a1a1aa',
+          color: chart.text,
           callback: (value: any) => formatCurrency(value)
         }
       },
       y: {
         grid: { display: false },
-        ticks: { color: '#a1a1aa' }
+        ticks: { color: chart.text }
       }
     }
   };
@@ -303,15 +305,15 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
     scales: {
       y: {
         beginAtZero: true,
-        grid: { color: 'rgba(255,255,255,0.06)' },
+        grid: { color: chart.grid },
         ticks: {
-          color: '#a1a1aa',
+          color: chart.text,
           stepSize: 1
         }
       },
       x: {
         grid: { display: false },
-        ticks: { color: '#a1a1aa' }
+        ticks: { color: chart.text }
       }
     }
   };

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
@@ -112,10 +112,6 @@ namespace ControleViagensAPI.Controllers
                 var userPermissions = userPermissionsClaim?.Value ?? "[]";
                 var permissions = System.Text.Json.JsonSerializer.Deserialize<string[]>(userPermissions) ?? new string[0];
                 
-                // Debug: Log das permissões do usuário
-                Console.WriteLine($"User ID: {userId}, Role: {userRole}, Permissions: {string.Join(", ", permissions)}");
-                Console.WriteLine($"Has root:access: {permissions.Contains("root:access")}");
-                Console.WriteLine($"Has travels:read_all: {permissions.Contains("travels:read_all")}");
                 
                 var query = _context.Travels
                     .Include(t => t.Employee)
@@ -133,15 +129,12 @@ namespace ControleViagensAPI.Controllers
                 var hasRootAccess = permissions.Contains("root:access");
                 var hasTravelsReadAll = permissions.Contains("travels:read_all");
                 
-                Console.WriteLine($"Debug filtro: hasRootAccess={hasRootAccess}, hasTravelsReadAll={hasTravelsReadAll}");
-                Console.WriteLine($"Permissões completas: {string.Join(", ", permissions)}");
                 
                 int? ownEmployeeId = null;
 
                 // Se tem root:access ou travels:read_all, não filtrar
                 if (hasRootAccess || hasTravelsReadAll)
                 {
-                    Console.WriteLine("Usuário tem permissão para ver todas as viagens - sem filtro");
                 }
                 else
                 {
@@ -152,12 +145,10 @@ namespace ControleViagensAPI.Controllers
                         // Se tem funcionário associado, filtrar por esse funcionário
                         ownEmployeeId = employee.Id;
                         query = query.Where(t => t.EmployeeId == employee.Id);
-                        Console.WriteLine($"Filtrando por funcionário: {employee.Id}");
                     }
                     else
                     {
                         // Se não tem funcionário associado e não tem travels:read_all, não vê nenhuma viagem
-                        Console.WriteLine("Usuário sem funcionário associado e sem permissão para ver todas as viagens");
                         return Ok(new List<object>());
                     }
                 }
@@ -241,8 +232,6 @@ namespace ControleViagensAPI.Controllers
                         .ToDictionaryAsync(x => x.TravelId, x => x.Total)
                     : new Dictionary<int, decimal>();
                 
-                // Debug: Log da quantidade de viagens encontradas
-                Console.WriteLine($"Total de viagens encontradas: {travels.Count}");
 
                 // Expor informações detalhadas de Employee quando o usuário tem permissão adequada
                 // Admin/root também devem visualizar os nomes de funcionários
@@ -292,11 +281,6 @@ namespace ControleViagensAPI.Controllers
                     t.UpdatedAt
                 }).ToList();
 
-                // Debug: Log dos dados que estão sendo retornados
-                foreach (var travel in items)
-                {
-                    Console.WriteLine($"Travel ID: {travel.Id}, Employee: {travel.Employee?.Name ?? "NULL"}, EmployeeId: {travel.Employee?.Id ?? 0}");
-                }
 
                 // Se parâmetros de paginação foram enviados, retorna envelope padronizado
                 if (page.HasValue && pageSize.HasValue && page.Value > 0 && pageSize.Value > 0)
