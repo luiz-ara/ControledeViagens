@@ -6,6 +6,12 @@ import AppPageLayout from './layout/AppPageLayout';
 const Novidades: React.FC = () => {
   const updates = [
     {
+      version: '1.0.1.4',
+      date: '18/12/2026',
+      description:
+        'Ao cadastrar uma nova viagem, a tela Editar Viagem abre automaticamente para o lançamento dos gastos, sem precisar localizar a viagem na lista; aviso no cadastro explicando o fluxo.'
+    },
+    {
       version: '1.0.1.3',
       date: '18/12/2026',
       description:

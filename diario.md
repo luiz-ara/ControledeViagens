@@ -171,3 +171,8 @@
 - **Backend** `GET /api/travels/dashboard?from=&to=`: período por data de início, `previous` (período anterior de mesmo tamanho), `monthlyTravels`, série mensal por ano-mês (corrige meses de anos diferentes sobrepostos) e `attention` (gastos sem comprovante, reembolsos pendentes > 30 dias, aprovações paradas); erro 500 não expõe mais `ex.Message`.
 - **TravelForm** aceita filtros iniciais pela URL (`status`, `start`, `end`).
 - Deploy `srv-web`: `HTTP 200`, bundle `index-6sRwCiXS.js`, startup sem erros.
+
+### 6. Nova Viagem abre o lançamento de gastos (v1.0.1.4 — 2026-12-18)
+- **Causa:** os gastos dependem do Id da viagem (anexos usam `/{id}/expenses/upload`), então só existem no modal Editar Viagem; após "Cadastrar viagem" o modal fechava e voltava à lista.
+- **Correção (`TravelForm.tsx`):** após o `POST /api/travels`, abre automaticamente o Editar Viagem da viagem criada (`handleEditTravel` com o Id retornado) com a mensagem "Viagem cadastrada! Agora lance os gastos abaixo."; aviso no modal de cadastro (`.travel-new-expenses-hint`).
+- Deploy `srv-web`: `HTTP 200`, bundle `index-BKdJkw2k.js`, startup sem erros.

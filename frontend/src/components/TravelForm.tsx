@@ -1277,7 +1277,23 @@ if (hasMissingFields) {
         const response = await axios.post(API_ENDPOINTS.travels, payload, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setMessage(`Viagem para ${response.data.destination} cadastrada com sucesso!`);
+        const created = response.data ?? {};
+        const newId = Number(created.id ?? created.Id ?? 0);
+        if (newId > 0) {
+          fetchTravels();
+          // Abre direto o "Editar Viagem" da viagem recém-criada para lançar os gastos
+          handleEditTravel({
+            ...safeTravel,
+            id: newId,
+            employeeId: created.employeeId ?? created.EmployeeId ?? safeTravel.employeeId,
+            status: created.status ?? created.Status ?? safeTravel.status,
+            advanceAmount: advanceAmountValue,
+            expenses: [],
+          } as Travel);
+          setMessage('Viagem cadastrada! Agora lance os gastos abaixo.');
+          return;
+        }
+        setMessage(`Viagem para ${created.destination ?? created.Destination ?? ''} cadastrada com sucesso!`);
       }
       resetForm();
       fetchTravels();
@@ -2548,6 +2564,9 @@ if (hasMissingFields) {
           }
         >
           <form id="travel-form-new" onSubmit={handleSaveTravel} className="modal-form travel-edit-modal">
+            <p className="travel-new-expenses-hint" role="note">
+              Após cadastrar, a tela de lançamento de gastos abre automaticamente.
+            </p>
             <div className="travel-edit-grid">
               <div className="form-group">
                 <label htmlFor="startDate-new">Período (Início):</label>
