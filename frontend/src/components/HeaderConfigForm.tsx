@@ -270,6 +270,7 @@ const HeaderConfigForm: React.FC = () => {
   };
 
   const deleteDocType = async (index: number) => {
+    if (!window.confirm(`Remover o tipo de documento "${config.expenseDocTypes[index]}"?`)) return;
     const next = config.expenseDocTypes.filter((_, i) => i !== index);
     setConfig(prev => ({ ...prev, expenseDocTypes: next }));
     try {

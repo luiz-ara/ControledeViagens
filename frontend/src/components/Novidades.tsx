@@ -6,6 +6,12 @@ import AppPageLayout from './layout/AppPageLayout';
 const Novidades: React.FC = () => {
   const updates = [
     {
+      version: '1.0.1.3',
+      date: '18/12/2026',
+      description:
+        'Painel Geral renovado: filtro de período (este mês, 3 meses, 12 meses, este ano, tudo ou personalizado), indicadores com variação em relação ao período anterior e mini-gráfico de tendência, cards clicáveis que abrem as viagens já filtradas, novo card "Aguardando Aprovação", bloco de Atenção (gastos sem comprovante, reembolsos pendentes há mais de 30 dias e aprovações paradas), gráfico mensal em destaque com meses/ano corretos, rosca com total no centro e carregamento animado; botões padronizados em todo o sistema (principal, secundário, discreto e perigo), indicador de carregamento e bloqueio de clique duplo ao salvar viagens e gerar relatórios, confirmação ao excluir gastos, anexos e tipos de documento, e botão flutuante "+ Nova Viagem" no celular.'
+    },
+    {
       version: '1.0.1.2',
       date: '18/12/2026',
       description:

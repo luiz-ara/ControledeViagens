@@ -22,11 +22,13 @@ namespace ControleViagensAPI.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly IEmailService _emailService;
+        private readonly ILogger<TravelsController> _logger;
 
-        public TravelsController(ApplicationDbContext context, IEmailService emailService)
+        public TravelsController(ApplicationDbContext context, IEmailService emailService, ILogger<TravelsController> logger)
         {
             _context = context;
             _emailService = emailService;
+            _logger = logger;
         }
 
         private class SimpleExpense
@@ -35,6 +37,7 @@ namespace ControleViagensAPI.Controllers
             public string Description { get; set; } = string.Empty;
             public decimal Amount { get; set; }
             public string DocumentType { get; set; } = "Outros";
+            public bool HasAttachment { get; set; }
         }
 
         private List<SimpleExpense> ParseExpenses(string? expensesJson)
@@ -62,7 +65,10 @@ namespace ControleViagensAPI.Controllers
                         amount = decVal;
                     }
                     var docType = el.TryGetProperty("documentType", out var dtType) ? dtType.GetString() ?? "Outros" : "Outros";
-                    list.Add(new SimpleExpense { Date = date, Description = desc, Amount = amount, DocumentType = docType });
+                    var hasAttachment = el.TryGetProperty("attachmentPath", out var ap)
+                        && ap.ValueKind == JsonValueKind.String
+                        && !string.IsNullOrWhiteSpace(ap.GetString());
+                    list.Add(new SimpleExpense { Date = date, Description = desc, Amount = amount, DocumentType = docType, HasAttachment = hasAttachment });
                 }
             }
             catch
@@ -811,7 +817,7 @@ namespace ControleViagensAPI.Controllers
 
         [HttpGet("dashboard")]
         [RequirePermission("dashboard:view")]
-        public async Task<IActionResult> GetDashboardData()
+        public async Task<IActionResult> GetDashboardData([FromQuery] DateTime? from = null, [FromQuery] DateTime? to = null)
         {
             try
             {
@@ -829,12 +835,14 @@ namespace ControleViagensAPI.Controllers
                     .AsQueryable();
 
                 // Filtrar por funcionário associado ao usuário, exceto para usuários com root:access ou travels:read_all
+                int? scopeEmployeeId = null;
                 if (!permissions.Contains("root:access") && !permissions.Contains("travels:read_all"))
                 {
                     var employee = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
                     if (employee != null)
                     {
                         // Se tem funcionário associado, filtrar por esse funcionário
+                        scopeEmployeeId = employee.Id;
                         query = query.Where(t => t.EmployeeId == employee.Id);
                     }
                     else
@@ -845,35 +853,122 @@ namespace ControleViagensAPI.Controllers
                             totalTravels = 0,
                             totalExpenses = 0m,
                             monthlyExpenses = new List<object>(),
+                            monthlyTravels = new List<object>(),
                             expensesByDocumentType = new List<object>(),
                             expensesByDestination = new List<object>(),
-                            travelsStatusDistribution = new List<object>()
+                            travelsStatusDistribution = new List<object>(),
+                            previous = (object?)null,
+                            attention = new { missingReceiptsCount = 0, missingReceiptsTravels = new List<object>(), oldReimbursementsCount = 0, oldReimbursementsTotal = 0m, pendingApprovalsCount = 0, oldestPendingDays = 0 }
                         });
                     }
                 }
 
-                var travels = await query.ToListAsync();
+                var scopedTravels = await query.ToListAsync();
+
+                // Período (inclusivo, por data de início da viagem)
+                var periodFrom = from?.Date;
+                var periodTo = to?.Date.AddDays(1).AddTicks(-1);
+                bool InPeriod(Travel t, DateTime? f, DateTime? tEnd) =>
+                    (!f.HasValue || t.StartDate >= f.Value) && (!tEnd.HasValue || t.StartDate <= tEnd.Value);
+
+                var travels = scopedTravels.Where(t => InPeriod(t, periodFrom, periodTo)).ToList();
+                var expensesByTravel = travels.ToDictionary(t => t.Id, t => ParseExpenses(t.Expenses));
+                var allExpenses = expensesByTravel.Values.SelectMany(x => x).ToList();
+
+                // Período anterior de mesmo tamanho (para variação dos KPIs)
+                object? previous = null;
+                if (periodFrom.HasValue && periodTo.HasValue)
+                {
+                    var prevTo = periodFrom.Value.AddTicks(-1);
+                    var prevFrom = prevTo - (periodTo.Value - periodFrom.Value);
+                    var prevTravels = scopedTravels.Where(t => InPeriod(t, prevFrom, prevTo)).ToList();
+                    previous = new
+                    {
+                        totalTravels = prevTravels.Count,
+                        totalExpenses = prevTravels.Sum(t => ParseExpenses(t.Expenses).Sum(e => e.Amount))
+                    };
+                }
+
+                // Meses do período (ou do intervalo dos dados quando sem período)
+                var datedExpenses = allExpenses.Where(e => e.Date != DateTime.MinValue).ToList();
+                DateTime? firstMonth = periodFrom ?? (travels.Count > 0 ? travels.Min(t => t.StartDate) : (DateTime?)null);
+                DateTime? lastMonth = periodTo ?? (travels.Count > 0 ? travels.Max(t => t.StartDate) : (DateTime?)null);
+                if (!periodFrom.HasValue && datedExpenses.Count > 0)
+                {
+                    var minExp = datedExpenses.Min(e => e.Date);
+                    var maxExp = datedExpenses.Max(e => e.Date);
+                    if (firstMonth == null || minExp < firstMonth) firstMonth = minExp;
+                    if (lastMonth == null || maxExp > lastMonth) lastMonth = maxExp;
+                }
+                var monthKeys = new List<string>();
+                if (firstMonth.HasValue && lastMonth.HasValue)
+                {
+                    var cursor = new DateTime(firstMonth.Value.Year, firstMonth.Value.Month, 1);
+                    var endMonth = new DateTime(lastMonth.Value.Year, lastMonth.Value.Month, 1);
+                    while (cursor <= endMonth && monthKeys.Count < 60)
+                    {
+                        monthKeys.Add($"{cursor.Year}-{cursor.Month:D2}");
+                        cursor = cursor.AddMonths(1);
+                    }
+                }
+
+                var expenseByMonth = datedExpenses
+                    .GroupBy(e => $"{e.Date.Year}-{e.Date.Month:D2}")
+                    .ToDictionary(g => g.Key, g => g.Sum(e => e.Amount));
+                var travelsByMonth = travels
+                    .GroupBy(t => $"{t.StartDate.Year}-{t.StartDate.Month:D2}")
+                    .ToDictionary(g => g.Key, g => g.Count());
+                var monthlyTravels = monthKeys
+                    .Select(k => new { month = k, count = travelsByMonth.TryGetValue(k, out var c) ? c : 0 })
+                    .ToList();
+
+                // Atenção: viagens do período com gastos sem comprovante
+                var missingReceipts = travels
+                    .Select(t => new { travel = t, missing = expensesByTravel[t.Id].Count(e => !e.HasAttachment && e.Amount > 0) })
+                    .Where(x => x.missing > 0)
+                    .OrderByDescending(x => x.missing)
+                    .ToList();
+
+                // Atenção: reembolsos extras pendentes há mais de 30 dias e aprovações paradas (situação atual)
+                var limitDate = DateTime.UtcNow.Date.AddDays(-30);
+                var oldReimbQuery = _context.EmployeeReimbursements.Where(r => r.Status == "pending" && r.Date < limitDate);
+                if (scopeEmployeeId.HasValue) oldReimbQuery = oldReimbQuery.Where(r => r.EmployeeId == scopeEmployeeId.Value);
+                var oldReimbCount = await oldReimbQuery.CountAsync();
+                var oldReimbTotal = oldReimbCount > 0 ? await oldReimbQuery.SumAsync(r => r.Amount) : 0m;
+
+                var pendingTravels = scopedTravels.Where(t => t.Status == "pending").ToList();
+                var oldestPendingDays = pendingTravels.Count > 0
+                    ? Math.Max(0, (int)(DateTime.UtcNow - pendingTravels.Min(t => t.CreatedAt)).TotalDays)
+                    : 0;
+
+                var attention = new
+                {
+                    missingReceiptsCount = missingReceipts.Count,
+                    missingReceiptsTravels = missingReceipts.Take(5).Select(x => new
+                    {
+                        id = x.travel.Id,
+                        destination = x.travel.Destination,
+                        employee = x.travel.Employee?.Name ?? "",
+                        startDate = x.travel.StartDate,
+                        missing = x.missing
+                    }).ToList(),
+                    oldReimbursementsCount = oldReimbCount,
+                    oldReimbursementsTotal = oldReimbTotal,
+                    pendingApprovalsCount = pendingTravels.Count,
+                    oldestPendingDays
+                };
                 
                 // Calcular totais
                 var totalTravels = travels.Count;
-                var totalExpenses = travels.Sum(t => ParseExpenses(t.Expenses).Sum(e => e.Amount));
-                
-                // Calcular gastos mensais
-                var monthlyExpenses = travels
-                    .SelectMany(t => ParseExpenses(t.Expenses))
-                    .Where(e => e.Date != DateTime.MinValue)
-                    .GroupBy(e => new { e.Date.Year, e.Date.Month })
-                    .Select(g => new
-                    {
-                        month = $"{g.Key.Year}-{g.Key.Month:D2}",
-                        total = g.Sum(e => e.Amount)
-                    })
-                    .OrderBy(x => x.month)
+                var totalExpenses = allExpenses.Sum(e => e.Amount);
+
+                // Gastos mensais (todos os meses do período, inclusive zerados)
+                var monthlyExpenses = monthKeys
+                    .Select(k => new { month = k, total = expenseByMonth.TryGetValue(k, out var v) ? v : 0m })
                     .ToList();
 
                 // Calcular gastos por tipo de comprovante (documentType)
-                var expensesByDocumentType = travels
-                    .SelectMany(t => ParseExpenses(t.Expenses))
+                var expensesByDocumentType = allExpenses
                     .GroupBy(e => e.DocumentType)
                     .Select(g => new
                     {
@@ -910,16 +1005,20 @@ namespace ControleViagensAPI.Controllers
                     totalTravels,
                     totalExpenses,
                     monthlyExpenses,
+                    monthlyTravels,
                     expensesByDocumentType,
                     expensesByDestination,
-                    travelsStatusDistribution
+                    travelsStatusDistribution,
+                    previous,
+                    attention
                 };
 
                 return Ok(result);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Erro interno do servidor", error = ex.Message });
+                _logger.LogError(ex, "Erro ao montar dados do dashboard");
+                return StatusCode(500, new { message = "Erro interno do servidor" });
             }
         }
 

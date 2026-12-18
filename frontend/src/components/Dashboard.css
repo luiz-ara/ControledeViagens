@@ -153,3 +153,309 @@
     width: 100%;
   }
 }
+
+/* ===== Painel Geral v1.0.1.3: período, KPIs, atenção, skeleton ===== */
+.dashboard-period-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.dashboard-period-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--shell-surface, var(--surface));
+  border: 1px solid var(--shell-border, var(--border-color));
+}
+
+.dashboard-period-chip {
+  border: 0;
+  background: transparent;
+  color: var(--shell-muted, var(--text-muted));
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dashboard-period-chip:hover {
+  color: var(--shell-text, var(--text-strong));
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+.dashboard-period-chip.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.dashboard-period-custom {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.dashboard-period-custom label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--shell-muted, var(--text-muted));
+}
+
+.dashboard-period-custom input[type='date'] {
+  height: 36px;
+  padding: 0 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--shell-border, var(--border-color));
+  background: var(--shell-input-bg, var(--surface));
+  color: var(--shell-text, var(--text-strong));
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.dashboard-hint,
+.dashboard-empty {
+  margin: 1.5rem 0;
+  text-align: center;
+  color: var(--shell-muted, var(--text-muted));
+  font-size: 0.875rem;
+}
+
+/* KPIs clicáveis com variação e mini-linha */
+.dashboard-kpi-card.is-clickable {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.dashboard-kpi-card.is-clickable:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent-rgb), 0.45);
+}
+
+.dashboard-kpi-card.is-clickable:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.6);
+  outline-offset: 2px;
+}
+
+.dashboard-kpi-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 28px;
+  margin-top: 0.35rem;
+}
+
+.kpi-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.kpi-delta--good {
+  color: #15803d;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.kpi-delta--bad {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.kpi-delta--flat {
+  color: var(--shell-muted, var(--text-muted));
+  background: rgba(148, 163, 184, 0.14);
+  font-weight: 600;
+}
+
+html[data-theme='dark'] .kpi-delta--good { color: #4ade80; }
+html[data-theme='dark'] .kpi-delta--bad { color: #f87171; }
+
+.kpi-sparkline {
+  width: 96px;
+  height: 28px;
+  color: var(--accent);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+/* Bloco Atenção */
+.dashboard-attention {
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.dashboard-attention.is-ok {
+  border-color: rgba(34, 197, 94, 0.3);
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.dashboard-attention-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #d97706;
+  font-size: 1.05rem;
+}
+
+.dashboard-attention.is-ok .dashboard-attention-header {
+  color: #16a34a;
+}
+
+.dashboard-attention-header h3 {
+  margin: 0 !important;
+  font-size: 0.95rem;
+  color: var(--shell-text, var(--text-strong));
+}
+
+.dashboard-attention-ok {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--shell-muted, var(--text-muted));
+}
+
+.dashboard-attention-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.dashboard-attention-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--shell-border, var(--border-color));
+  background: var(--shell-surface, var(--surface));
+  color: var(--shell-text, var(--text-strong));
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.dashboard-attention-item:hover {
+  border-color: rgba(245, 158, 11, 0.6);
+  transform: translateY(-1px);
+}
+
+.dashboard-attention-item > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 1.1rem;
+  color: #d97706;
+}
+
+.dashboard-attention-item span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dashboard-attention-item strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.dashboard-attention-item small {
+  font-size: 0.75rem;
+  color: var(--shell-muted, var(--text-muted));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Gráficos: destaque + grade 3 colunas */
+.dashboard-chart-box--hero {
+  margin-top: 1rem;
+}
+
+.dashboard-chart-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 230px;
+}
+
+.dashboard-chart-canvas--hero {
+  min-height: 290px;
+}
+
+.dashboard-grid-layout {
+  margin-top: 1rem;
+}
+
+/* Skeleton */
+.skeleton-block {
+  border-radius: 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.12) 0%,
+    rgba(148, 163, 184, 0.24) 50%,
+    rgba(148, 163, 184, 0.12) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s ease-in-out infinite;
+}
+
+.skeleton-kpi { height: 118px; }
+.skeleton-chart-full { height: 340px; margin-top: 1rem; }
+.skeleton-chart { height: 290px; }
+
+@keyframes skeletonShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .dashboard-period-chips {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+
+  .dashboard-period-chip {
+    flex-shrink: 0;
+  }
+
+  .dashboard-period-custom,
+  .dashboard-period-custom label,
+  .dashboard-period-custom input[type='date'] {
+    width: 100%;
+  }
+
+  .kpi-sparkline {
+    width: 72px;
+  }
+
+  .dashboard-chart-canvas--hero {
+    min-height: 240px;
+  }
+}

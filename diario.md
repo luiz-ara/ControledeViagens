@@ -162,3 +162,12 @@
 ### 4. Deploy (`srv-web` — 2026-12-18)
 - Versão `1.0.1.2` registrada em `constants.ts` e `Novidades.tsx`; validado `HTTP 200`, CSP ativa, bundles `index-BtKO4aL5.js` / `index-JsoJ31bO.css`.
 - **Migrations registradas em produção (2026-12-18 ~17:34):** `__EFMigrationsHistory` tinha só `20251001_000000_BaselineManual`; inseridos `20260623205502_InitialCreate`, `20260713115614_AddIsSupervisorAndTravelApprovalEnabled` e `20261210201059_AddEmployeeReimbursements` (schema já existente). Backup e rollback em `backups/EFMigrationsHistory_20261218_173413.sql` e `backups/ROLLBACK_EFMigrationsHistory_20261218_173413.sql`. Startup sem erros nem avisos.
+
+### 5. Botões e Painel Geral (v1.0.1.3 — 2026-12-18)
+- **Botões padronizados** (`styles/themes.css`): principal (cheio, cor do tema), secundário (contorno; inclui `btn-info`/`btn-success`), discreto (`btn-ghost`/`btn-link`) e perigo (`btn-danger`); altura 38px (32px no `btn-sm`), cantos 10px; ações de tabela em ícones 32px (38px no celular) com hover vermelho para excluir; `aria-busy` exibe spinner. No celular, `.page-header-primary-btn` vira botão flutuante.
+- **Clique duplo bloqueado** em `TravelForm.tsx` (`runBusy`/`busyAction`): salvar viagem, PDF/Excel individual, totais, prestação em lote e relatórios agregados.
+- **Confirmação ao excluir** gasto, anexo de gasto e tipo de documento.
+- **Painel Geral** (`Dashboard.tsx`, `Dashboard.css`): filtro de período (persistido em `dashboardPeriod`), KPIs com variação vs. período anterior e sparkline, cards clicáveis (`/travels?start=&end=` e `?status=pending`), card "Aguardando Aprovação", bloco Atenção, gráfico mensal em destaque com rótulos mês/ano, rosca com total no centro e legenda embaixo no celular, clique no gráfico de status filtra as viagens, skeleton de carregamento.
+- **Backend** `GET /api/travels/dashboard?from=&to=`: período por data de início, `previous` (período anterior de mesmo tamanho), `monthlyTravels`, série mensal por ano-mês (corrige meses de anos diferentes sobrepostos) e `attention` (gastos sem comprovante, reembolsos pendentes > 30 dias, aprovações paradas); erro 500 não expõe mais `ex.Message`.
+- **TravelForm** aceita filtros iniciais pela URL (`status`, `start`, `end`).
+- Deploy `srv-web`: `HTTP 200`, bundle `index-6sRwCiXS.js`, startup sem erros.

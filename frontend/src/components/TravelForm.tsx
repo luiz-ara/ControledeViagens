@@ -212,18 +212,26 @@ const TravelForm: React.FC = () => {
   const [totalAdvanceSum, setTotalAdvanceSum] = useState<number>(0);
   const [totalReimbursementsSum, setTotalReimbursementsSum] = useState<number>(0);
   const [page, setPage] = useState<number>(() => {
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get('status') || qs.get('start') || qs.get('end')) return 1;
     const saved = localStorage.getItem('travels_page');
     const num = saved ? parseInt(saved, 10) : 1;
     return Number.isFinite(num) && num > 0 ? num : 1;
   });
   const pageSize = 10;
-  const [filters, setFilters] = useState<{ vehicleId: string; destination: string; start: string; end: string; status: string; employeeId: string }>({
-    vehicleId: '',
-    destination: '',
-    start: '',
-    end: '',
-    status: '',
-    employeeId: ''
+  const [filters, setFilters] = useState<{ vehicleId: string; destination: string; start: string; end: string; status: string; employeeId: string }>(() => {
+    // Filtros iniciais vindos da URL (ex.: cards clicáveis do Painel Geral)
+    const qs = new URLSearchParams(window.location.search);
+    const isoDate = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+    const status = qs.get('status') ?? '';
+    return {
+      vehicleId: '',
+      destination: '',
+      start: isoDate(qs.get('start')),
+      end: isoDate(qs.get('end')),
+      status: ['approved', 'rejected', 'pending'].includes(status) ? status : '',
+      employeeId: ''
+    };
   });
   const [vehicles, setVehicles] = useState<{ id: number; model: string; brand: string; year: number; color?: string; plate: string }[]>([]);
   const [selectedTravel, setSelectedTravel] = useState<Travel | null>(null);
@@ -997,6 +1005,7 @@ const TravelForm: React.FC = () => {
 
   const removeExpense = async (index: number) => {
     if (!selectedTravel || !selectedTravel.id) return;
+    if (!window.confirm('Tem certeza que deseja excluir este gasto?')) return;
 
     const updatedExpenses = selectedTravel.expenses.filter((_, i) => i !== index);
     const updatedTravel = { ...selectedTravel, expenses: updatedExpenses };
@@ -1099,6 +1108,7 @@ const TravelForm: React.FC = () => {
   // Remover apenas a imagem de um gasto (mantém o gasto)
   const removeExpenseAttachment = async (index: number) => {
     if (!selectedTravel || !selectedTravel.id) return;
+    if (!window.confirm('Remover o comprovante anexado a este gasto?')) return;
 
     const updatedExpenses = selectedTravel.expenses.map((e, i) => i === index ? {
       ...e,
@@ -1144,7 +1154,24 @@ const TravelForm: React.FC = () => {
     }
   };
 
-  const handleSaveTravel = async (e: React.FormEvent) => {
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  /** Executa uma ação bloqueando cliques repetidos e sinalizando carregamento no botão. */
+  const runBusy = async (key: string, fn: () => Promise<void>) => {
+    if (busyAction) return;
+    setBusyAction(key);
+    try {
+      await fn();
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleSaveTravel = (e: React.FormEvent) => {
+    e.preventDefault();
+    void runBusy('save-travel', () => handleSaveTravelInner(e));
+  };
+
+  const handleSaveTravelInner = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage('');
     setError('');
@@ -2516,7 +2543,7 @@ if (hasMissingFields) {
           footer={
             <>
               <button type="button" className="btn btn-secondary" onClick={resetForm}>Cancelar</button>
-              <button type="submit" form="travel-form-new" className="btn btn-primary">Cadastrar viagem</button>
+              <button type="submit" form="travel-form-new" className="btn btn-primary" disabled={!!busyAction} aria-busy={busyAction === 'save-travel'}>Cadastrar viagem</button>
             </>
           }
         >
@@ -2577,7 +2604,7 @@ if (hasMissingFields) {
           footer={
             <>
               <button type="button" className="btn btn-secondary" onClick={resetForm}>Cancelar</button>
-              <button type="submit" form="travel-form-edit" className="btn btn-primary">Atualizar viagem</button>
+              <button type="submit" form="travel-form-edit" className="btn btn-primary" disabled={!!busyAction} aria-busy={busyAction === 'save-travel'}>Atualizar viagem</button>
             </>
           }
         >
@@ -3171,8 +3198,8 @@ if (hasMissingFields) {
                           </label>
                         </div>
                         <div className="report-buttons">
-                          <button type="button" onClick={() => generateReport(selectedTravel.id!, 'pdf')} className="btn btn-info action-button-margin">Gerar PDF</button>
-                          <button type="button" onClick={() => generateReport(selectedTravel.id!, 'excel')} className="btn btn-success">Gerar Excel</button>
+                          <button type="button" onClick={() => void runBusy('pdf-one', () => generateReport(selectedTravel.id!, 'pdf'))} className="btn btn-info action-button-margin" disabled={!!busyAction} aria-busy={busyAction === 'pdf-one'}>Gerar PDF</button>
+                          <button type="button" onClick={() => void runBusy('xlsx-one', () => generateReport(selectedTravel.id!, 'excel'))} className="btn btn-success" disabled={!!busyAction} aria-busy={busyAction === 'xlsx-one'}>Gerar Excel</button>
                         </div>
                       </div>
                     )}
@@ -3519,10 +3546,10 @@ if (hasMissingFields) {
                 : 'Todas as viagens do filtro atual — visão consolidada.'}
             </p>
             <div className="report-buttons">
-              <button type="button" className="btn btn-info" onClick={() => void generateTotalReport('pdf')}>
+              <button type="button" className="btn btn-info" onClick={() => void runBusy('pdf-total', () => generateTotalReport('pdf'))} disabled={!!busyAction} aria-busy={busyAction === 'pdf-total'}>
                 Relatório total (PDF)
               </button>
-              <button type="button" className="btn btn-success" onClick={() => void generateTotalReport('xlsx')}>
+              <button type="button" className="btn btn-success" onClick={() => void runBusy('xlsx-total', () => generateTotalReport('xlsx'))} disabled={!!busyAction} aria-busy={busyAction === 'xlsx-total'}>
                 Relatório total (Excel)
               </button>
             </div>
@@ -3546,7 +3573,7 @@ if (hasMissingFields) {
               </label>
             </div>
             <div className="report-buttons">
-              <button type="button" className="btn btn-primary" onClick={() => void generateBulkPrestacao()}>
+              <button type="button" className="btn btn-primary" onClick={() => void runBusy('pdf-bulk', generateBulkPrestacao)} disabled={!!busyAction} aria-busy={busyAction === 'pdf-bulk'}>
                 Prestação de contas (PDF)
               </button>
             </div>
@@ -3559,14 +3586,18 @@ if (hasMissingFields) {
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => void generateAggregateReport('expenses-by-destination')}
+                onClick={() => void runBusy('agg-dest', () => generateAggregateReport('expenses-by-destination'))}
+                      disabled={!!busyAction}
+                      aria-busy={busyAction === 'agg-dest'}
               >
                 Gastos por cidade/destino (Excel)
               </button>
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => void generateAggregateReport('expenses-by-vehicle')}
+                onClick={() => void runBusy('agg-vehicle', () => generateAggregateReport('expenses-by-vehicle'))}
+                      disabled={!!busyAction}
+                      aria-busy={busyAction === 'agg-vehicle'}
               >
                 Gastos por veículo (Excel)
               </button>

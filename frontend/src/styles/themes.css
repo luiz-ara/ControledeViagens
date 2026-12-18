@@ -303,3 +303,249 @@ body {
     min-width: 0;
   }
 }
+
+/* =====================================================================
+   Sistema de botões unificado (todas as telas e temas)
+   Principal: cheio | Secundário: contorno | Discreto: sem fundo | Perigo: vermelho
+   ===================================================================== */
+html[data-palette] .btn,
+html[data-palette] button.btn,
+html[data-palette] .page-header-primary-btn,
+html[data-palette] .page-header-secondary-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 38px !important;
+  padding: 0 1rem !important;
+  border-radius: 10px !important;
+  font-family: inherit;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+}
+
+html[data-palette] .btn:active:not(:disabled),
+html[data-palette] .page-header-primary-btn:active {
+  transform: translateY(1px);
+}
+
+html[data-palette] .btn-sm,
+html[data-palette] .btn-compact,
+html[data-palette] .btn-fit {
+  min-height: 32px !important;
+  padding: 0 0.75rem !important;
+  font-size: 0.78rem !important;
+  border-radius: 8px !important;
+}
+
+/* Principal */
+html[data-palette] .btn-primary,
+html[data-palette] .btn-primaryentrar,
+html[data-palette] .btn-success.add-expense-btn,
+html[data-palette] .page-header-primary-btn,
+html[data-palette] form button.btn-primary[type='submit'],
+html[data-palette] .form-modal-footer .btn-primary {
+  background: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgba(var(--accent-rgb), 0.25) !important;
+  filter: none !important;
+}
+
+html[data-palette] .btn-primary:hover:not(:disabled),
+html[data-palette] .btn-primaryentrar:hover:not(:disabled),
+html[data-palette] .btn-success.add-expense-btn:hover:not(:disabled),
+html[data-palette] .page-header-primary-btn:hover {
+  background: var(--accent-strong) !important;
+  border-color: var(--accent-strong) !important;
+  box-shadow: 0 4px 12px -2px rgba(var(--accent-rgb), 0.4) !important;
+}
+
+/* Secundário (contorno) */
+html[data-palette] .btn-secondary,
+html[data-palette] .btn-info,
+html[data-palette] .page-header-secondary-btn {
+  background: transparent !important;
+  border: 1px solid var(--shell-border, var(--border-strong, #cbd5e1)) !important;
+  color: var(--shell-text, var(--text-strong)) !important;
+  box-shadow: none !important;
+}
+
+html[data-palette] .btn-secondary:hover:not(:disabled),
+html[data-palette] .btn-info:hover:not(:disabled),
+html[data-palette] .page-header-secondary-btn:hover {
+  background: rgba(var(--accent-rgb), 0.06) !important;
+  border-color: rgba(var(--accent-rgb), 0.55) !important;
+  color: var(--accent) !important;
+}
+
+/* Discreto */
+html[data-palette] .btn-ghost,
+html[data-palette] .btn-link {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--shell-muted, var(--text-muted)) !important;
+  box-shadow: none !important;
+}
+
+html[data-palette] .btn-ghost:hover:not(:disabled),
+html[data-palette] .btn-link:hover:not(:disabled) {
+  background: rgba(127, 127, 127, 0.1) !important;
+  color: var(--shell-text, var(--text-strong)) !important;
+}
+
+/* Perigo */
+html[data-palette] .btn-danger {
+  background: #dc2626 !important;
+  border: 1px solid #dc2626 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+html[data-palette] .btn-danger:hover:not(:disabled) {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+
+/* Estados */
+html[data-palette] .btn:disabled,
+html[data-palette] button.btn[disabled],
+html[data-palette] .btn[aria-disabled='true'] {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+html[data-palette] .btn[aria-busy='true'],
+html[data-palette] .btn.is-loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+html[data-palette] .btn[aria-busy='true']::after,
+html[data-palette] .btn.is-loading::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  animation: btnSpin 0.7s linear infinite;
+}
+
+html[data-palette] .btn-secondary[aria-busy='true']::after,
+html[data-palette] .btn-secondary.is-loading::after {
+  border-color: rgba(var(--accent-rgb), 0.3);
+  border-top-color: var(--accent);
+}
+
+@keyframes btnSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Ações de tabela (ícones) */
+html[data-palette] .btn-edit,
+html[data-palette] .btn-delete,
+html[data-palette] .btn-delete-gastos,
+html[data-palette] .btn-icon,
+html[data-palette] .btn-view {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--shell-border, var(--border-color)) !important;
+  background: var(--shell-surface, var(--surface)) !important;
+  color: var(--shell-muted, var(--text-muted));
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+html[data-palette] .btn-edit:hover,
+html[data-palette] .btn-icon:hover,
+html[data-palette] .btn-view:hover {
+  color: var(--accent) !important;
+  border-color: rgba(var(--accent-rgb), 0.5) !important;
+  background: rgba(var(--accent-rgb), 0.08) !important;
+}
+
+html[data-palette] .btn-delete:hover,
+html[data-palette] .btn-delete-gastos:hover,
+html[data-palette] .btn-image-remove:hover {
+  color: #dc2626 !important;
+  border-color: rgba(220, 38, 38, 0.5) !important;
+  background: rgba(220, 38, 38, 0.08) !important;
+}
+
+html[data-palette] .btn-edit svg,
+html[data-palette] .btn-delete svg,
+html[data-palette] .btn-delete-gastos svg,
+html[data-palette] .btn-icon svg,
+html[data-palette] .btn-view svg {
+  width: 15px;
+  height: 15px;
+}
+
+html[data-palette] .table-row-actions,
+html[data-palette] .table-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html[data-palette] .action-button-margin {
+  margin-left: 0 !important;
+}
+
+/* Celular: ação principal da página vira botão flutuante */
+@media (max-width: 640px) {
+  html[data-palette] .page-header .page-header-primary-btn {
+    position: fixed !important;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 950;
+    min-height: 52px !important;
+    padding: 0 1.25rem !important;
+    border-radius: 999px !important;
+    font-size: 0.875rem !important;
+    box-shadow: 0 10px 24px -6px rgba(var(--accent-rgb), 0.55), 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+  }
+
+  html[data-palette] .app-page-body {
+    padding-bottom: 84px;
+  }
+
+  html[data-palette] .btn-edit,
+  html[data-palette] .btn-delete,
+  html[data-palette] .btn-delete-gastos,
+  html[data-palette] .btn-icon,
+  html[data-palette] .btn-view {
+    width: 38px !important;
+    height: 38px !important;
+  }
+}
+
+/* "Gerar Excel" e afins: padrão secundário (o "Adicionar Gasto" segue principal) */
+html[data-palette] .btn-success:not(.add-expense-btn) {
+  background: transparent !important;
+  border: 1px solid var(--shell-border, var(--border-strong, #cbd5e1)) !important;
+  color: var(--shell-text, var(--text-strong)) !important;
+  box-shadow: none !important;
+}
+
+html[data-palette] .btn-success:not(.add-expense-btn):hover:not(:disabled) {
+  background: rgba(var(--accent-rgb), 0.06) !important;
+  border-color: rgba(var(--accent-rgb), 0.55) !important;
+  color: var(--accent) !important;
+}
