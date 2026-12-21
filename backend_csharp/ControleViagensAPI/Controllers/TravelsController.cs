@@ -81,6 +81,26 @@ namespace ControleViagensAPI.Controllers
         private static readonly string[] AllowedExpenseExtensions = { ".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf" };
         private const long MaxExpenseAttachmentBytes = 10 * 1024 * 1024; // 10 MB
 
+        private string[] GetPermissionsFromClaim()
+        {
+            var claim = User.FindFirst("permissions")?.Value ?? "[]";
+            return JsonSerializer.Deserialize<string[]>(claim) ?? Array.Empty<string>();
+        }
+
+        private bool IsAdminUser() =>
+            GetPermissionsFromClaim().Contains("root:access") || User.IsInRole("admin");
+
+        // Aprovador: admin, permissão travels:approve ou supervisor ativo. Retorna o employee do aprovador (pode ser null p/ admin).
+        private async Task<(bool Allowed, Employee? Approver)> GetApproverAsync()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = int.TryParse(userIdClaim, out var parsed) ? parsed : 0;
+            var employee = userId > 0 ? await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId) : null;
+            if (IsAdminUser()) return (true, employee);
+            if (GetPermissionsFromClaim().Contains("travels:approve")) return (true, employee);
+            return (employee != null && employee.IsActive && employee.IsSupervisor, employee);
+        }
+
         private async Task<bool> CanAccessTravelAsync(int travelEmployeeId)
         {
             var userPermissionsClaim = User.FindFirst("permissions")?.Value ?? "[]";
@@ -426,7 +446,7 @@ namespace ControleViagensAPI.Controllers
                 var employee = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
                 if (employee == null)
                 {
-                    return Forbid("Usuário não possui funcionário associado para criar viagem");
+                    return StatusCode(403, new { message = "Usuário não possui funcionário associado para criar viagem" });
                 }
                 if (!employee.IsActive)
                 {
@@ -534,7 +554,12 @@ namespace ControleViagensAPI.Controllers
             travel.EndDate = travelUpdate.EndDate;
             travel.AdvanceAmount = travelUpdate.AdvanceAmount;
             travel.Expenses = travelUpdate.Expenses;
-            travel.Status = travelUpdate.Status;
+            // SEGURANÇA: status só muda pelos endpoints de aprovação (ou admin)
+            if (IsAdminUser() && !string.IsNullOrWhiteSpace(travelUpdate.Status)
+                && new[] { "pending", "approved", "rejected", "completed", "cancelled" }.Contains(travelUpdate.Status))
+            {
+                travel.Status = travelUpdate.Status;
+            }
             // EmployeeId não é alterado por segurança
             travel.VehicleId = travelUpdate.VehicleId;
             travel.UpdatedAt = System.DateTime.UtcNow;
@@ -562,30 +587,29 @@ namespace ControleViagensAPI.Controllers
         }
 
         [HttpPost("{id}/approve")]
-        [RequirePermission("travels:update")]
+        [RequirePermission("travels:update", "travels:approve")]
         public async Task<IActionResult> ApproveTravel(int id)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var userId = userIdClaim != null && int.TryParse(userIdClaim.Value, out var parsedUserId) ? parsedUserId : 0;
             
-            // Administradores com permissão travels:update podem ignorar, mas outros devem ser supervisores ativos
-            var permissionsClaim = User.FindFirst("permissions")?.Value ?? "[]";
-            var permissions = System.Text.Json.JsonSerializer.Deserialize<string[]>(permissionsClaim) ?? new string[0];
-            var isAdmin = permissions.Contains("root:access") || User.IsInRole("admin");
-
-            if (!isAdmin)
+            // Admin, travels:approve ou supervisor ativo
+            var (canApprove, approver) = await GetApproverAsync();
+            if (!canApprove)
             {
-                var employee = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
-                if (employee == null || !employee.IsActive || !employee.IsSupervisor)
-                {
-                    return BadRequest(new { message = "Você precisa ser um supervisor ativo para aprovar viagens." });
-                }
+                return StatusCode(403, new { message = "Você precisa ser um supervisor ativo para aprovar viagens." });
             }
 
             var travel = await _context.Travels.FindAsync(id);
             if (travel == null)
             {
                 return NotFound();
+            }
+
+            // SEGURANÇA: ninguém (exceto admin) decide a própria viagem
+            if (!IsAdminUser() && approver != null && approver.Id == travel.EmployeeId)
+            {
+                return StatusCode(403, new { message = "Você não pode aprovar a sua própria viagem." });
             }
 
             travel.Status = "approved";
@@ -614,30 +638,29 @@ namespace ControleViagensAPI.Controllers
         }
 
         [HttpPost("{id}/reject")]
-        [RequirePermission("travels:update")]
+        [RequirePermission("travels:update", "travels:approve")]
         public async Task<IActionResult> RejectTravel(int id)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var userId = userIdClaim != null && int.TryParse(userIdClaim.Value, out var parsedUserId) ? parsedUserId : 0;
 
-            // Administradores com permissão travels:update podem ignorar, mas outros devem ser supervisores ativos
-            var permissionsClaim = User.FindFirst("permissions")?.Value ?? "[]";
-            var permissions = System.Text.Json.JsonSerializer.Deserialize<string[]>(permissionsClaim) ?? new string[0];
-            var isAdmin = permissions.Contains("root:access") || User.IsInRole("admin");
-
-            if (!isAdmin)
+            // Admin, travels:approve ou supervisor ativo
+            var (canApprove, approver) = await GetApproverAsync();
+            if (!canApprove)
             {
-                var employee = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
-                if (employee == null || !employee.IsActive || !employee.IsSupervisor)
-                {
-                    return BadRequest(new { message = "Você precisa ser um supervisor ativo para recusar viagens." });
-                }
+                return StatusCode(403, new { message = "Você precisa ser um supervisor ativo para recusar viagens." });
             }
 
             var travel = await _context.Travels.FindAsync(id);
             if (travel == null)
             {
                 return NotFound();
+            }
+
+            // SEGURANÇA: ninguém (exceto admin) decide a própria viagem
+            if (!IsAdminUser() && approver != null && approver.Id == travel.EmployeeId)
+            {
+                return StatusCode(403, new { message = "Você não pode recusar a sua própria viagem." });
             }
 
             travel.Status = "rejected";
@@ -666,9 +689,12 @@ namespace ControleViagensAPI.Controllers
         }
 
         [HttpGet("pending-count")]
-        [RequirePermission("travels:update")]
+        [RequirePermission("travels:update", "travels:approve")]
         public async Task<IActionResult> GetPendingCount()
         {
+            // Contagem global só para aprovadores
+            var (canApprove, _) = await GetApproverAsync();
+            if (!canApprove) return Ok(new { count = 0 });
             var count = await _context.Travels.CountAsync(t => t.Status == "pending");
             return Ok(new { count });
         }
@@ -792,17 +818,28 @@ namespace ControleViagensAPI.Controllers
         }
 
         [HttpPut("{id}/status")]
-        [RequirePermission("travels:update")]
+        [RequirePermission("travels:update", "travels:approve")]
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] string status)
         {
+            var (canApprove, approver) = await GetApproverAsync();
+            if (!canApprove)
+            {
+                return StatusCode(403, new { message = "Apenas aprovadores podem alterar o status da viagem." });
+            }
+
             var travel = await _context.Travels.FindAsync(id);
             if (travel == null)
             {
                 return NotFound();
             }
 
+            if (!IsAdminUser() && approver != null && approver.Id == travel.EmployeeId)
+            {
+                return StatusCode(403, new { message = "Você não pode alterar o status da sua própria viagem." });
+            }
+
             // Validar o status
-            if (status != "pending" && status != "approved" && status != "completed" && status != "cancelled")
+            if (status != "pending" && status != "approved" && status != "rejected" && status != "completed" && status != "cancelled")
             {
                 return BadRequest(new { message = "Status inválido" });
             }
@@ -1125,7 +1162,7 @@ namespace ControleViagensAPI.Controllers
                     var employee = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
                     if (employee == null || travel.EmployeeId != employee.Id)
                     {
-                        return Forbid("Você não tem permissão para acessar este arquivo");
+                        return StatusCode(403, new { message = "Você não tem permissão para acessar este arquivo" });
                     }
                 }
 

@@ -527,7 +527,12 @@ var builder = WebApplication.CreateBuilder(args);
                     new Permission { Name = "permissions:read", Description = "Ver permissões" },
                     new Permission { Name = "permissions:create", Description = "Criar permissões" },
                     new Permission { Name = "permissions:update", Description = "Editar permissões" },
-                    new Permission { Name = "permissions:delete", Description = "Excluir permissões" }
+                    new Permission { Name = "permissions:delete", Description = "Excluir permissões" },
+                    // v1.0.1.8: permissões finas
+                    new Permission { Name = "employees:read_all", Description = "Ver todos os funcionários (inclui dados bancários)" },
+                    new Permission { Name = "employees:read_own", Description = "Ver o próprio cadastro de funcionário" },
+                    new Permission { Name = "travels:approve", Description = "Aprovar e recusar viagens" },
+                    new Permission { Name = "reimbursements:pay", Description = "Marcar reembolsos como pagos" }
                 };
 
                 foreach (var newPerm in newPermissions)
@@ -664,6 +669,8 @@ var builder = WebApplication.CreateBuilder(args);
                 new Permission { Name = "travels:create", Description = "Criar novas viagens" },
                 new Permission { Name = "travels:update", Description = "Editar viagens existentes" },
                 new Permission { Name = "travels:delete", Description = "Excluir viagens do sistema" },
+                new Permission { Name = "travels:approve", Description = "Aprovar e recusar viagens" },
+                new Permission { Name = "reimbursements:pay", Description = "Marcar reembolsos como pagos" },
                 new Permission { Name = "dashboard:view", Description = "Visualizar dashboard" },
                 
                 // Permissões de configuração

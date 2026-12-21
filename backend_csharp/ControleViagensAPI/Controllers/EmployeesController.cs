@@ -24,6 +24,22 @@ namespace ControleViagensAPI.Controllers
             _context = context;
         }
 
+        private string[] GetPermissions()
+        {
+            var claim = User.FindFirst("permissions")?.Value ?? "[]";
+            return System.Text.Json.JsonSerializer.Deserialize<string[]>(claim) ?? Array.Empty<string>();
+        }
+
+        private int GetCurrentUserId()
+        {
+            var claim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            return claim != null && int.TryParse(claim.Value, out var parsed) ? parsed : 0;
+        }
+
+        // Pode gerenciar cadastro de terceiros (supervisor, ativo, vínculo de usuário)
+        private static bool CanManageEmployees(string[] permissions) =>
+            permissions.Contains("root:access") || permissions.Contains("employees:update");
+
         [HttpGet]
         [RequirePermission("employees:read", "travels:create", "employees:read_own")]
         public async Task<IActionResult> GetEmployees()
@@ -163,6 +179,13 @@ namespace ControleViagensAPI.Controllers
                 return NotFound();
             }
 
+            // SEGURANÇA: dados pessoais/bancários só do próprio cadastro, salvo read_all/gestão
+            var perms = GetPermissions();
+            if (!perms.Contains("employees:read_all") && !CanManageEmployees(perms) && employee.UserId != GetCurrentUserId())
+            {
+                return StatusCode(403, new { message = "Você só pode visualizar o seu próprio cadastro." });
+            }
+
             var result = new
             {
                 employee.Id,
@@ -195,6 +218,18 @@ namespace ControleViagensAPI.Controllers
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
+            }
+
+            // SEGURANÇA: sem employees:update, só pode cadastrar a si mesmo, ativo e sem supervisão
+            var createPerms = GetPermissions();
+            if (!CanManageEmployees(createPerms))
+            {
+                if (employeeDto.UserId != GetCurrentUserId())
+                {
+                    return StatusCode(403, new { message = "Você só pode cadastrar o funcionário vinculado ao seu próprio usuário." });
+                }
+                employeeDto.IsSupervisor = false;
+                employeeDto.IsActive = true;
             }
 
             // Verificar se o usuário existe
@@ -249,17 +284,17 @@ namespace ControleViagensAPI.Controllers
                 return NotFound();
             }
 
-            var permissionsClaim = User.FindFirst("permissions")?.Value ?? "[]";
-            var permissions = System.Text.Json.JsonSerializer.Deserialize<string[]>(permissionsClaim) ?? Array.Empty<string>();
-            var canUpdateAny = permissions.Contains("employees:update");
+            var canUpdateAny = CanManageEmployees(GetPermissions());
             if (!canUpdateAny)
             {
-                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-                var currentUserId = userIdClaim != null && int.TryParse(userIdClaim.Value, out var parsed) ? parsed : 0;
-                if (currentUserId != employee.UserId)
+                if (GetCurrentUserId() != employee.UserId)
                 {
-                    return Forbid();
+                    return StatusCode(403, new { message = "Você só pode editar o seu próprio cadastro." });
                 }
+                // SEGURANÇA: o próprio funcionário não altera vínculo, situação nem supervisão
+                employeeUpdate.UserId = employee.UserId;
+                employeeUpdate.IsActive = employee.IsActive;
+                employeeUpdate.IsSupervisor = employee.IsSupervisor;
             }
 
             // Garantir relação 1:1 entre User e Employee

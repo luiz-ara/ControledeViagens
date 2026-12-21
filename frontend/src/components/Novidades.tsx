@@ -6,6 +6,12 @@ import AppPageLayout from './layout/AppPageLayout';
 const Novidades: React.FC = () => {
   const updates = [
     {
+      version: '1.0.1.8',
+      date: '21/12/2026',
+      description:
+        'Revisão de permissões e segurança: o status da viagem só muda pela aprovação, ninguém aprova a própria viagem, o funcionário não consegue se tornar supervisor nem ver dados bancários de colegas, e só quem tem permissão quita reembolsos. Novas permissões: travels:approve, reimbursements:pay, employees:read_all e employees:read_own. As telas de Usuários, Papéis e Auditoria passam a respeitar as permissões configuradas.',
+    },
+    {
       version: '1.0.1.7',
       date: '21/12/2026',
       description:

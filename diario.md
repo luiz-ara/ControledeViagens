@@ -197,3 +197,11 @@
 - Painel: os chips de período não esticam mais (rolagem horizontal no celular).
 - Listas (Viagens, Funcionários, Veículos, Usuários, Permissões) abrem em cartões por padrão em telas de até 640px, se o usuário ainda não escolheu o formato.
 - Ajustes em `styles/themes.css` (bloco "Responsividade — ajustes globais").
+
+### 3. Revisão de permissões e segurança (v1.0.1.8)
+- Viagens: `PUT /travels/{id}` não altera mais o status (só admin); `PUT /travels/{id}/status`, aprovar e recusar exigem aprovador (admin, `travels:approve` ou supervisor ativo) e bloqueiam a própria viagem; `pending-count` retorna 0 para quem não aprova.
+- Funcionários: sem `employees:update`, o usuário só cadastra/edita a si mesmo e não altera supervisor, situação ou vínculo; `GET /employees/{id}` exige o próprio cadastro, `employees:read_all` ou gestão.
+- Reembolsos: quitar/reabrir exige `reimbursements:pay` (admin tem); `Forbid("msg")` (erro 500) trocado por 403 JSON.
+- Papéis: `users:view` não edita mais permissões de papéis; resposta de erro sem stack trace.
+- Front: rotas de Usuários/Papéis/Auditoria aceitam `users:view`, `roles:read` e `audit:read`; botão Quitar só com `reimbursements:pay`.
+- Banco: seed de inicialização criou `employees:read_all`, `employees:read_own`, `travels:approve`, `reimbursements:pay` (ids 46–49), sem vínculo a papéis. Backup em `backups/permissoes_antes_v1.0.1.8.sql`, rollback em `backups/rollback_permissoes_v1.0.1.8.sql`.

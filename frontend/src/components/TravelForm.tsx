@@ -97,7 +97,7 @@ const TravelForm: React.FC = () => {
   const isEmployeeActive = userRole === 'admin' || !loggedInEmployee || (loggedInEmployee.isActive ?? (loggedInEmployee as any).IsActive ?? true);
 
   // Checagem se é supervisor de viagens ativo
-  const isSupervisorActive = userRole === 'admin' || (loggedInEmployee && (loggedInEmployee.isActive ?? (loggedInEmployee as any).IsActive ?? true) && (loggedInEmployee.isSupervisor ?? (loggedInEmployee as any).IsSupervisor ?? false));
+  const isSupervisorActive = userRole === 'admin' || hasPermission('travels:approve') || (loggedInEmployee && (loggedInEmployee.isActive ?? (loggedInEmployee as any).IsActive ?? true) && (loggedInEmployee.isSupervisor ?? (loggedInEmployee as any).IsSupervisor ?? false));
 
   useEffect(() => {
     const fetchApprovalSetting = async () => {
@@ -1838,7 +1838,7 @@ if (hasMissingFields) {
       {error && <p className="error-message">{error}</p>}
 
       <div className="travels-list-section">
-          {hasPermission('travels:update') && approvalFlowEnabled && isSupervisorActive && (
+          {approvalFlowEnabled && isSupervisorActive && (
             <div className="travel-view-tabs" style={{ display: 'flex', gap: '16px', marginBottom: '24px', borderBottom: '1.5px solid #dee2e6', paddingBottom: '12px' }}>
               <button
                 type="button"
@@ -2371,7 +2371,7 @@ if (hasMissingFields) {
                         <td className="table-actions-cell" onClick={(e) => e.stopPropagation()}>
                           {(hasPermission('travels:update') || hasPermission('travels:delete')) && (
                             <div className="table-row-actions">
-                              {hasPermission('travels:update') && travel.status === 'pending' && isSupervisorActive && (
+                              {travel.status === 'pending' && isSupervisorActive && (
                                 <>
                                   <button type="button" onClick={() => handleApproveTravel(travel.id!)} className="btn-edit" title="Aprovar Viagem" style={{ color: '#28a745', marginRight: '4px' }}>
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -3302,7 +3302,7 @@ if (hasMissingFields) {
                                 </span>
                               </td>
                               <td>
-                                {hasPermission('travels:update') && (
+                                {hasPermission('reimbursements:pay') && (
                                   <button
                                     type="button"
                                     className="btn btn-secondary btn-sm action-button-margin"
@@ -3506,7 +3506,7 @@ if (hasMissingFields) {
                         </span>
                       </td>
                       <td>
-                        {hasPermission('travels:update') && (
+                        {hasPermission('reimbursements:pay') && (
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm action-button-margin"

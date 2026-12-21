@@ -175,7 +175,7 @@ namespace ControleViagensAPI.Controllers
         }
 
         [HttpGet("permissions")]
-        [RequirePermission("role:manage", "users:view")]
+        [RequirePermission("roles:read", "role:manage", "users:view")]
         public async Task<IActionResult> GetPermissions()
         {
             try
@@ -190,13 +190,13 @@ namespace ControleViagensAPI.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Erro interno do servidor", error = ex.Message, stackTrace = ex.StackTrace });
+                return StatusCode(500, new { message = "Erro interno do servidor" });
             }
         }
 
         [HttpPost("{roleId}/permissions")]
         [HttpPut("{roleId}/permissions")]
-        [RequirePermission("roles:update", "role:manage", "users:view")]
+        [RequirePermission("roles:update", "role:manage")]
         public async Task<IActionResult> AddPermissionToRole(int roleId, [FromBody] PermissionUpdateDTO permissionUpdate)
         {
             var role = await _context.Roles

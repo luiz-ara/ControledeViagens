@@ -93,8 +93,9 @@ namespace ControleViagensAPI.Middleware
                         permissions = new System.Collections.Generic.List<string>
                         {
                             "users:view", "users:create", "users:edit", "users:delete",
-                            "employees:read", "employees:read_all", "employees:create", "employees:update", "employees:delete",
-                            "travels:read_all", "travels:read_own", "travels:create", "travels:update", "travels:delete",
+                            "employees:read", "employees:read_all", "employees:read_own", "employees:create", "employees:update", "employees:delete",
+                            "travels:read_all", "travels:read_own", "travels:create", "travels:update", "travels:delete", "travels:approve",
+                            "reimbursements:pay",
                             "vehicles:read", "vehicles:create", "vehicles:update", "vehicles:delete",
                             "config:read", "config:update", "config:smtp",
                             "user:manage", "role:manage",

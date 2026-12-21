@@ -111,12 +111,6 @@ const PrivateRoute: React.FC<{
 
   if (!token) return <Navigate to="/login" replace />;
   if (role === 'admin' || role === 'Admin') return <Outlet />;
-  if (
-    role === 'manager' &&
-    requiredPermissions.includes('user:manage')
-  ) {
-    return <Outlet />;
-  }
   if (requiredPermissions.length === 0) return <Outlet />;
   if (hasAnyPermission(requiredPermissions)) {
     if (authorize && !authorize()) return <Navigate to="/" replace />;
@@ -174,7 +168,7 @@ function App() {
 
   useEffect(() => {
     if (!isLoggedIn) return;
-    const canApprove = hasPermission('travels:update');
+    const canApprove = hasPermission('travels:approve') || hasPermission('travels:update');
     if (!canApprove) return;
 
     const fetchPendingCount = async () => {
@@ -487,9 +481,9 @@ function App() {
       employees: canAccessEmployeesPage(),
       vehicles: canAccessVehicleCatalog(),
       config: hasPermission('config:read') || hasPermission('config:update'),
-      users: hasPermission('user:manage') || role === 'manager' || role === 'admin',
-      roles: hasPermission('role:manage') || role === 'admin',
-      audit: role === 'admin' || hasPermission('root:access'),
+      users: hasPermission('users:view') || hasPermission('user:manage') || role === 'admin',
+      roles: hasPermission('roles:read') || hasPermission('role:manage') || role === 'admin',
+      audit: role === 'admin' || hasPermission('audit:read') || hasPermission('root:access'),
     };
   }, [isLoggedIn]);
 
@@ -799,13 +793,13 @@ const AppRoutes: React.FC = () => (
           <Route element={<PrivateRoute requiredPermissions={['config:read', 'config:update']} />}>
             <Route path="/config" element={<HeaderConfigForm />} />
           </Route>
-          <Route element={<PrivateRoute requiredPermissions={['user:manage']} />}>
+          <Route element={<PrivateRoute requiredPermissions={['users:view', 'user:manage']} />}>
             <Route path="/users" element={<UserManagement />} />
           </Route>
-          <Route element={<PrivateRoute requiredPermissions={['role:manage']} />}>
+          <Route element={<PrivateRoute requiredPermissions={['roles:read', 'role:manage']} />}>
             <Route path="/roles" element={<RolePermissionManagement />} />
           </Route>
-          <Route element={<PrivateRoute requiredPermissions={['root:access']} />}>
+          <Route element={<PrivateRoute requiredPermissions={['audit:read', 'root:access']} />}>
             <Route path="/audit" element={<AuditLogs />} />
           </Route>
           <Route element={<PrivateRoute requiredPermissions={[]} />}>

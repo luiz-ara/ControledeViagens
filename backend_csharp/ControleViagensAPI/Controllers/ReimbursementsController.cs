@@ -40,6 +40,10 @@ namespace ControleViagensAPI.Controllers
             public string Status { get; set; } = "pending";
         }
 
+        // Quitar/reabrir reembolso: admin ou reimbursements:pay
+        private static bool CanPayReimbursements(string[] permissions) =>
+            permissions.Contains("root:access") || permissions.Contains("reimbursements:pay");
+
         private (int UserId, string[] Permissions, bool CanViewAll) GetCurrentUserContext()
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -181,9 +185,9 @@ namespace ControleViagensAPI.Controllers
             {
                 var ownEmp = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
                 if (ownEmp == null)
-                    return Forbid("Usuário não possui funcionário associado.");
+                    return StatusCode(403, new { message = "Usuário não possui funcionário associado." });
                 if (linkedTravel != null && linkedTravel.EmployeeId != ownEmp.Id)
-                    return Forbid("Você só pode lançar reembolsos para suas próprias viagens.");
+                    return StatusCode(403, new { message = "Você só pode lançar reembolsos para suas próprias viagens." });
                 resolvedEmployeeId = ownEmp.Id;
             }
             else
@@ -210,6 +214,7 @@ namespace ControleViagensAPI.Controllers
             }
 
             var normalizedStatus = string.Equals(dto.Status, "paid", StringComparison.OrdinalIgnoreCase)
+                && CanPayReimbursements(GetCurrentUserContext().Permissions)
                 ? "paid"
                 : "pending";
 
@@ -283,7 +288,7 @@ namespace ControleViagensAPI.Controllers
             {
                 var ownEmp = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
                 if (ownEmp == null || entity.EmployeeId != ownEmp.Id)
-                    return Forbid("Você só pode alterar seus próprios lançamentos de reembolso.");
+                    return StatusCode(403, new { message = "Você só pode alterar seus próprios lançamentos de reembolso." });
             }
 
             if (dto.TravelId.HasValue)
@@ -297,7 +302,7 @@ namespace ControleViagensAPI.Controllers
             entity.Amount = dto.Amount;
             entity.Description = dto.Description.Trim();
             entity.TravelId = dto.TravelId;
-            if (!string.IsNullOrWhiteSpace(dto.Status))
+            if (!string.IsNullOrWhiteSpace(dto.Status) && CanPayReimbursements(GetCurrentUserContext().Permissions))
             {
                 entity.Status = string.Equals(dto.Status, "paid", StringComparison.OrdinalIgnoreCase)
                     ? "paid"
@@ -327,7 +332,7 @@ namespace ControleViagensAPI.Controllers
         }
 
         [HttpPatch("{id}/status")]
-        [RequirePermission("travels:update")]
+        [RequirePermission("reimbursements:pay")]
         public async Task<IActionResult> UpdateReimbursementStatus(int id, [FromBody] ReimbursementStatusDto dto)
         {
             var entity = await _context.EmployeeReimbursements.FirstOrDefaultAsync(r => r.Id == id);
@@ -339,7 +344,7 @@ namespace ControleViagensAPI.Controllers
             {
                 var ownEmp = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
                 if (ownEmp == null || entity.EmployeeId != ownEmp.Id)
-                    return Forbid("Você só pode alterar seus próprios lançamentos de reembolso.");
+                    return StatusCode(403, new { message = "Você só pode alterar seus próprios lançamentos de reembolso." });
             }
 
             var normalized = string.Equals(dto.Status, "paid", StringComparison.OrdinalIgnoreCase)
@@ -365,7 +370,7 @@ namespace ControleViagensAPI.Controllers
             {
                 var ownEmp = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
                 if (ownEmp == null || entity.EmployeeId != ownEmp.Id)
-                    return Forbid("Você só pode excluir seus próprios lançamentos de reembolso.");
+                    return StatusCode(403, new { message = "Você só pode excluir seus próprios lançamentos de reembolso." });
             }
 
             _context.EmployeeReimbursements.Remove(entity);
