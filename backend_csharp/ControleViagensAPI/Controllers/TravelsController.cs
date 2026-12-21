@@ -936,7 +936,11 @@ namespace ControleViagensAPI.Controllers
                 var oldReimbCount = await oldReimbQuery.CountAsync();
                 var oldReimbTotal = oldReimbCount > 0 ? await oldReimbQuery.SumAsync(r => r.Amount) : 0m;
 
-                var pendingTravels = scopedTravels.Where(t => t.Status == "pending").ToList();
+                var approvalConfig = await _context.Configurations.AsNoTracking().FirstOrDefaultAsync();
+                var approvalEnabled = approvalConfig?.TravelApprovalEnabled ?? true;
+                var pendingTravels = approvalEnabled
+                    ? scopedTravels.Where(t => t.Status == "pending").ToList()
+                    : new List<Travel>();
                 var oldestPendingDays = pendingTravels.Count > 0
                     ? Math.Max(0, (int)(DateTime.UtcNow - pendingTravels.Min(t => t.CreatedAt)).TotalDays)
                     : 0;
@@ -955,7 +959,8 @@ namespace ControleViagensAPI.Controllers
                     oldReimbursementsCount = oldReimbCount,
                     oldReimbursementsTotal = oldReimbTotal,
                     pendingApprovalsCount = pendingTravels.Count,
-                    oldestPendingDays
+                    oldestPendingDays,
+                    approvalEnabled
                 };
                 
                 // Calcular totais

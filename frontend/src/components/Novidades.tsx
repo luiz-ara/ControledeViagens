@@ -6,6 +6,12 @@ import AppPageLayout from './layout/AppPageLayout';
 const Novidades: React.FC = () => {
   const updates = [
     {
+      version: '1.0.1.6',
+      date: '21/12/2026',
+      description:
+        'Painel Geral: o card e o alerta de "Aguardando Aprovação" só aparecem quando a aprovação de viagens está ativa nas Configurações.',
+    },
+    {
       version: '1.0.1.5',
       date: '18/12/2026',
       description:

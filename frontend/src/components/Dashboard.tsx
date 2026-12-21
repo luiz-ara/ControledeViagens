@@ -35,6 +35,7 @@ interface AttentionData {
   oldReimbursementsTotal: number;
   pendingApprovalsCount: number;
   oldestPendingDays: number;
+  approvalEnabled?: boolean;
 }
 
 interface DashboardData {
@@ -533,6 +534,7 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
           <span className="dashboard-kpi-badge dashboard-kpi-badge--amber" aria-hidden><LuTrendingUp /></span>
         </article>
 
+        {att.approvalEnabled !== false && (
         <article
           className="dashboard-kpi-card dashboard-kpi-card--slate is-clickable"
           role="link"
@@ -550,6 +552,7 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
           </div>
           <span className="dashboard-kpi-badge dashboard-kpi-badge--slate" aria-hidden><LuHourglass /></span>
         </article>
+        )}
       </div>
 
       <section className={`dashboard-attention${hasAttention ? '' : ' is-ok'}`} aria-label="Pontos de atenção">
@@ -591,7 +594,7 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
             )}
           </div>
         ) : (
-          <p className="dashboard-attention-ok">Sem comprovantes faltando, reembolsos atrasados ou aprovações paradas.</p>
+          <p className="dashboard-attention-ok">{att.approvalEnabled !== false ? 'Sem comprovantes faltando, reembolsos atrasados ou aprovações paradas.' : 'Sem comprovantes faltando ou reembolsos atrasados.'}</p>
         )}
       </section>
 
