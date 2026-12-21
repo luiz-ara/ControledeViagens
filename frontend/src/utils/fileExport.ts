@@ -1,13 +1,16 @@
 /** Abre PDF em nova guia para visualização nativa do navegador (sem download automático). */
-export function openPdfInNewTab(blob: Blob, revokeDelayMs = 120_000): void {
+export function openPdfInNewTab(blob: Blob): void {
   const url = URL.createObjectURL(blob);
-  const opened = window.open(url, '_blank', 'noopener,noreferrer');
+  // Sem 'noopener': com ele window.open retorna null e o blob era revogado na hora,
+  // quebrando o botão de download/impressão do visualizador do Chrome.
+  const opened = window.open(url, '_blank');
   if (!opened) {
     window.alert('Permita pop-ups neste site para visualizar o PDF, ou use outro navegador.');
     URL.revokeObjectURL(url);
     return;
   }
-  setTimeout(() => URL.revokeObjectURL(url), revokeDelayMs);
+  try { opened.opener = null; } catch { /* ignora */ }
+  // Não revogar: o visualizador relê o blob ao baixar/imprimir; é liberado ao fechar/recarregar o sistema.
 }
 
 /** Download direto para planilhas e CSV. */

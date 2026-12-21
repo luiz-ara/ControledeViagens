@@ -205,3 +205,7 @@
 - Papéis: `users:view` não edita mais permissões de papéis; resposta de erro sem stack trace.
 - Front: rotas de Usuários/Papéis/Auditoria aceitam `users:view`, `roles:read` e `audit:read`; botão Quitar só com `reimbursements:pay`.
 - Banco: seed de inicialização criou `employees:read_all`, `employees:read_own`, `travels:approve`, `reimbursements:pay` (ids 46–49), sem vínculo a papéis. Backup em `backups/permissoes_antes_v1.0.1.8.sql`, rollback em `backups/rollback_permissoes_v1.0.1.8.sql`.
+
+### 4. Download de PDF no Chrome (v1.0.1.9)
+- Causa: `openPdfInNewTab` usava `window.open(url,'_blank','noopener')`, que sempre retorna null; o código tratava como pop-up bloqueado e revogava o blob na hora. O visualizador do Chrome relê o blob ao baixar, daí o erro "Verifique a ligação à Internet".
+- Correção: abre sem noopener (zera `opener` manualmente) e não revoga o blob. Deploy só do frontend (wwwroot).

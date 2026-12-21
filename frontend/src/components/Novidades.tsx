@@ -6,6 +6,12 @@ import AppPageLayout from './layout/AppPageLayout';
 const Novidades: React.FC = () => {
   const updates = [
     {
+      version: '1.0.1.9',
+      date: '21/12/2026',
+      description:
+        'PDFs abertos em nova guia voltam a poder ser baixados e impressos pelo visualizador do Chrome (antes dava "Verifique a ligação à Internet").',
+    },
+    {
       version: '1.0.1.8',
       date: '21/12/2026',
       description:
