@@ -56,7 +56,7 @@ const EmployeeForm: React.FC = () => {
   const [isAddingEmployee, setIsAddingEmployee] = useState<boolean>(false);
   const [viewFormat, setViewFormat] = useState<'table' | 'cards'>(() => {
     try {
-      return (localStorage.getItem('employees_view_format') as 'table' | 'cards') || 'table';
+      return (localStorage.getItem('employees_view_format') as 'table' | 'cards') || (window.innerWidth <= 640 ? 'cards' : 'table');
     } catch {
       return 'table';
     }

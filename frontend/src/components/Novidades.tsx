@@ -6,6 +6,12 @@ import AppPageLayout from './layout/AppPageLayout';
 const Novidades: React.FC = () => {
   const updates = [
     {
+      version: '1.0.1.7',
+      date: '21/12/2026',
+      description:
+        'Responsividade revisada em todas as telas: Usuários e Novidades ocupam toda a largura; Pesquisar e Limpar lado a lado nos filtros; no celular, o botão "+ Novo" volta a flutuar no rodapé sem cobrir o título, o filtro de período do Painel rola na horizontal e as listas abrem em cartões por padrão.',
+    },
+    {
       version: '1.0.1.6',
       date: '21/12/2026',
       description:

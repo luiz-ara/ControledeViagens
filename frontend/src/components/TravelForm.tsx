@@ -87,7 +87,7 @@ const TravelForm: React.FC = () => {
   const [travels, setTravels] = useState<Travel[]>([]);
   const [viewMode, setViewMode] = useState<'all' | 'pending'>('all');
   const [pendingCount, setPendingCount] = useState(0);
-  const [viewFormat, setViewFormat] = useState<'cards' | 'table'>('table');
+  const [viewFormat, setViewFormat] = useState<'cards' | 'table'>(() => (window.innerWidth <= 640 ? 'cards' : 'table'));
   const [selectedBatchIds, setSelectedBatchIds] = useState<Set<number>>(new Set());
   const [approvalFlowEnabled, setApprovalFlowEnabled] = useState(true);
   const [employees, setEmployees] = useState<Employee[]>([]);

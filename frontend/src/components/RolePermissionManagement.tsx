@@ -56,7 +56,7 @@ const RolePermissionManagement: React.FC = () => {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [viewFormat, setViewFormat] = useState<'table' | 'cards'>(() => {
     try {
-      return (localStorage.getItem('roles_view_format') as 'table' | 'cards') || 'table';
+      return (localStorage.getItem('roles_view_format') as 'table' | 'cards') || (window.innerWidth <= 640 ? 'cards' : 'table');
     } catch {
       return 'table';
     }

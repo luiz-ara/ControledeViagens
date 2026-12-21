@@ -188,3 +188,12 @@
 - `GetDashboardData` lê `Configurations.TravelApprovalEnabled`: com aprovação desativada, `pendingApprovalsCount` = 0 e `attention.approvalEnabled` = false.
 - `Dashboard.tsx` esconde o card "Aguardando Aprovação" e ajusta a mensagem de "Tudo em ordem" quando a aprovação está desativada (caso da Sino).
 - Deploy em srv-web ok (HTTP 200, startup limpo).
+
+### 2. Responsividade de todas as telas (v1.0.1.7)
+- Revisão com Playwright (Vite local + API simulada) em 1920, 1366, 768 e 390 px, nas 9 telas principais.
+- Usuários (limite de 1200px) e Novidades (caixa de 960px) agora ocupam toda a largura.
+- Filtros: Pesquisar/Limpar sem quebra de linha.
+- Celular: o `backdrop-filter` do `.page-header` prendia o botão flutuante "+ Novo" dentro do cabeçalho (cobrindo o título); removido no mobile, e o botão fica acima do rodapé.
+- Painel: os chips de período não esticam mais (rolagem horizontal no celular).
+- Listas (Viagens, Funcionários, Veículos, Usuários, Permissões) abrem em cartões por padrão em telas de até 640px, se o usuário ainda não escolheu o formato.
+- Ajustes em `styles/themes.css` (bloco "Responsividade — ajustes globais").
