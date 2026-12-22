@@ -29,6 +29,15 @@ const hasPermission = (perm: string) => {
   }
 };
 
+const AGGREGATE_REPORT_FILES = {
+  'expenses-by-destination': 'gastos_por_destino',
+  'expenses-by-vehicle': 'gastos_por_veiculo',
+  'expenses-by-employee': 'gastos_por_funcionario',
+  'expenses-by-type': 'gastos_por_tipo_documento',
+  'expenses-by-month': 'gastos_por_mes',
+  'expenses-detailed': 'gastos_detalhados',
+} as const;
+
 interface Expense {
   date: string;
   description: string;
@@ -250,6 +259,8 @@ const TravelForm: React.FC = () => {
   const [includeAttachments, setIncludeAttachments] = useState<boolean>(false);
   const [selectedForReport, setSelectedForReport] = useState<Set<number>>(new Set());
   const [reportsModalOpen, setReportsModalOpen] = useState(false);
+  // Filtros próprios do modal de relatórios (iniciam com os filtros da tela)
+  const [reportFilters, setReportFilters] = useState(filters);
   const [reimbursementsModalOpen, setReimbursementsModalOpen] = useState(false);
   const [reimbursements, setReimbursements] = useState<EmployeeReimbursement[]>([]);
   const [reimbursementsLoading, setReimbursementsLoading] = useState(false);
@@ -1646,13 +1657,12 @@ if (hasMissingFields) {
     if (selectedForReport.size > 0) {
       params.set('travelIds', Array.from(selectedForReport).join(','));
     }
-    if (filters.start) params.set('startDate', filters.start);
-    if (filters.end) params.set('endDate', filters.end);
-    if (filters.vehicleId) params.set('vehicleId', filters.vehicleId);
-    if (filters.destination.trim()) params.set('destination', filters.destination.trim());
-    if (filters.employeeId) params.set('employeeId', filters.employeeId);
-    const effectiveStatus = viewMode === 'pending' ? 'pending' : filters.status;
-    if (effectiveStatus) params.set('status', effectiveStatus);
+    if (reportFilters.start) params.set('startDate', reportFilters.start);
+    if (reportFilters.end) params.set('endDate', reportFilters.end);
+    if (reportFilters.vehicleId) params.set('vehicleId', reportFilters.vehicleId);
+    if (reportFilters.destination.trim()) params.set('destination', reportFilters.destination.trim());
+    if (reportFilters.employeeId) params.set('employeeId', reportFilters.employeeId);
+    if (reportFilters.status) params.set('status', reportFilters.status);
     return params;
   };
 
@@ -1677,7 +1687,7 @@ if (hasMissingFields) {
     }
   };
 
-  const generateAggregateReport = async (type: 'expenses-by-destination' | 'expenses-by-vehicle') => {
+  const generateAggregateReport = async (type: keyof typeof AGGREGATE_REPORT_FILES) => {
     if (!token) return;
     const params = buildReportFilterParams();
     try {
@@ -1685,7 +1695,7 @@ if (hasMissingFields) {
         headers: { Authorization: `Bearer ${token}` },
         responseType: 'blob',
       });
-      const name = type === 'expenses-by-destination' ? 'gastos_por_destino' : 'gastos_por_veiculo';
+      const name = AGGREGATE_REPORT_FILES[type];
       downloadFile(
         new Blob([response.data], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -1815,7 +1825,10 @@ if (hasMissingFields) {
         <button
           type="button"
           className="page-header-secondary-btn"
-          onClick={() => setReportsModalOpen(true)}
+          onClick={() => {
+            setReportFilters({ ...filters, status: viewMode === 'pending' ? 'pending' : filters.status });
+            setReportsModalOpen(true);
+          }}
         >
           Relatórios
         </button>
@@ -3551,18 +3564,73 @@ if (hasMissingFields) {
         }
       >
         <div className="travel-reports-modal travel-reports-modal--rich">
-          <p className="travel-reports-hint">
-            {selectedForReport.size > 0
-              ? `${selectedForReport.size} viagem(ns) marcada(s) na tabela — os relatórios serão gerados somente para a(s) viagem(ns) selecionada(s).`
-              : 'Os relatórios respeitam os filtros de busca ativos (datas, veículo, destino, status e funcionário).'}
-          </p>
+          {selectedForReport.size > 0 ? (
+            <div className="travel-reports-hint travel-reports-selected">
+              <span>
+                {selectedForReport.size} viagem(ns) marcada(s) na tabela — os relatórios serão gerados somente para a(s) viagem(ns) selecionada(s).
+              </span>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSelectedForReport(new Set())}>
+                Desmarcar e usar filtros
+              </button>
+            </div>
+          ) : (
+            <section className="travel-reports-section report-section">
+              <h4>Filtros do relatório</h4>
+              <p className="travel-reports-section-desc">
+                Já vêm com os filtros da tela; alterar aqui não muda a lista de viagens.
+              </p>
+              <div className="travel-reports-filters">
+                {(canViewAllEmployees || canViewAllTravels) && (
+                  <div className="form-group">
+                    <label htmlFor="report-employee">Funcionário</label>
+                    <select id="report-employee" value={reportFilters.employeeId} onChange={(e) => setReportFilters((prev) => ({ ...prev, employeeId: e.target.value }))}>
+                      <option value="">Todos</option>
+                      {employees.map((emp) => (
+                        <option key={emp.id} value={String(emp.id)}>{emp.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="form-group">
+                  <label htmlFor="report-vehicle">Veículo</label>
+                  <select id="report-vehicle" value={reportFilters.vehicleId} onChange={(e) => setReportFilters((prev) => ({ ...prev, vehicleId: e.target.value }))}>
+                    <option value="">Todos</option>
+                    {vehicles.map((v) => (
+                      <option key={v.id} value={String(v.id)}>{v.brand} {v.model} ({v.plate})</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="report-status">Status</label>
+                  <select id="report-status" value={reportFilters.status} onChange={(e) => setReportFilters((prev) => ({ ...prev, status: e.target.value }))}>
+                    <option value="">Todos</option>
+                    <option value="approved">Aprovadas</option>
+                    <option value="rejected">Reprovadas</option>
+                    <option value="pending">Pendentes</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="report-destination">Destino ou cidade</label>
+                  <input id="report-destination" type="text" value={reportFilters.destination} placeholder="Ex: São Paulo" onChange={(e) => setReportFilters((prev) => ({ ...prev, destination: e.target.value }))} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="report-start">Data início</label>
+                  <input id="report-start" type="date" value={reportFilters.start} onChange={(e) => setReportFilters((prev) => ({ ...prev, start: e.target.value }))} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="report-end">Data fim</label>
+                  <input id="report-end" type="date" value={reportFilters.end} onChange={(e) => setReportFilters((prev) => ({ ...prev, end: e.target.value }))} />
+                </div>
+              </div>
+            </section>
+          )}
 
           <section className="travel-reports-section report-section">
             <h4>Relatório total</h4>
             <p className="travel-reports-section-desc">
               {selectedForReport.size > 0
                 ? `Somente a(s) ${selectedForReport.size} viagem(ns) marcada(s) na tabela.`
-                : 'Todas as viagens do filtro atual — visão consolidada.'}
+                : 'Todas as viagens dos filtros acima — visão consolidada.'}
             </p>
             <div className="report-buttons">
               <button type="button" className="btn btn-info" onClick={() => void runBusy('pdf-total', () => generateTotalReport('pdf'))} disabled={!!busyAction} aria-busy={busyAction === 'pdf-total'}>
@@ -3600,7 +3668,7 @@ if (hasMissingFields) {
 
           <section className="travel-reports-section report-section">
             <h4>Relatórios agregados</h4>
-            <p className="travel-reports-section-desc">Somas de gastos agrupadas por destino ou veículo.</p>
+            <p className="travel-reports-section-desc">Somas de gastos agrupadas, ou a lista detalhada de cada lançamento.</p>
             <div className="report-buttons">
               <button
                 type="button"
@@ -3619,6 +3687,42 @@ if (hasMissingFields) {
                       aria-busy={busyAction === 'agg-vehicle'}
               >
                 Gastos por veículo (Excel)
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void runBusy('agg-employee', () => generateAggregateReport('expenses-by-employee'))}
+                disabled={!!busyAction}
+                aria-busy={busyAction === 'agg-employee'}
+              >
+                Gastos por funcionário (Excel)
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void runBusy('agg-type', () => generateAggregateReport('expenses-by-type'))}
+                disabled={!!busyAction}
+                aria-busy={busyAction === 'agg-type'}
+              >
+                Gastos por tipo de documento (Excel)
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void runBusy('agg-month', () => generateAggregateReport('expenses-by-month'))}
+                disabled={!!busyAction}
+                aria-busy={busyAction === 'agg-month'}
+              >
+                Gastos por mês (Excel)
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void runBusy('agg-detailed', () => generateAggregateReport('expenses-detailed'))}
+                disabled={!!busyAction}
+                aria-busy={busyAction === 'agg-detailed'}
+              >
+                Gastos detalhados (Excel)
               </button>
             </div>
           </section>

@@ -1771,5 +1771,134 @@ namespace ControleViagensAPI.Controllers
             return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 $"gastos_por_veiculo_{DateTime.UtcNow:yyyyMMdd}.xlsx");
         }
+
+        [HttpGet("expenses-by-employee")]
+        [RequirePermission("reports:read")]
+        public async Task<IActionResult> GetExpensesByEmployee(
+            [FromQuery] DateTime? startDate,
+            [FromQuery] DateTime? endDate,
+            [FromQuery] int? vehicleId = null,
+            [FromQuery] string? destination = null,
+            [FromQuery] int? employeeId = null,
+            [FromQuery] string? status = null,
+            [FromQuery] string? travelIds = null)
+        {
+            var query = await BuildTravelsQueryAsync(startDate, endDate, vehicleId, destination, employeeId, status, travelIds);
+            var travels = await query.ToListAsync();
+
+            var groups = travels
+                .GroupBy(t => t.EmployeeId)
+                .Select(g => new
+                {
+                    Employee = g.First().Employee?.Name ?? "(sem funcionário)",
+                    Travels = g.Count(),
+                    Advance = g.Sum(t => t.AdvanceAmount),
+                    Total = g.Sum(t => ParseExpenses(t.Expenses).Sum(e => e.Amount))
+                })
+                .OrderByDescending(g => g.Total)
+                .ToList();
+
+            var headers = new[] { "Funcionário", "Viagens", "Adiantamentos", "Total gastos", "Saldo" };
+            var rows = groups.Select(g => (IReadOnlyList<object?>)new object?[] { g.Employee, g.Travels, g.Advance, g.Total, g.Advance - g.Total });
+            var bytes = SpreadsheetExportService.BuildWorkbook("Por funcionário", headers, rows);
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"gastos_por_funcionario_{DateTime.UtcNow:yyyyMMdd}.xlsx");
+        }
+
+        [HttpGet("expenses-by-type")]
+        [RequirePermission("reports:read")]
+        public async Task<IActionResult> GetExpensesByType(
+            [FromQuery] DateTime? startDate,
+            [FromQuery] DateTime? endDate,
+            [FromQuery] int? vehicleId = null,
+            [FromQuery] string? destination = null,
+            [FromQuery] int? employeeId = null,
+            [FromQuery] string? status = null,
+            [FromQuery] string? travelIds = null)
+        {
+            var query = await BuildTravelsQueryAsync(startDate, endDate, vehicleId, destination, employeeId, status, travelIds);
+            var travels = await query.ToListAsync();
+
+            var groups = travels
+                .SelectMany(t => ParseExpenses(t.Expenses))
+                .GroupBy(e => string.IsNullOrWhiteSpace(e.DocumentType) ? "(sem tipo)" : e.DocumentType.Trim())
+                .Select(g => new { Type = g.Key, Count = g.Count(), Total = g.Sum(e => e.Amount) })
+                .OrderByDescending(g => g.Total)
+                .ToList();
+
+            var headers = new[] { "Tipo de documento", "Quantidade de lançamentos", "Total gastos" };
+            var rows = groups.Select(g => (IReadOnlyList<object?>)new object?[] { g.Type, g.Count, g.Total });
+            var bytes = SpreadsheetExportService.BuildWorkbook("Por tipo de documento", headers, rows);
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"gastos_por_tipo_documento_{DateTime.UtcNow:yyyyMMdd}.xlsx");
+        }
+
+        [HttpGet("expenses-by-month")]
+        [RequirePermission("reports:read")]
+        public async Task<IActionResult> GetExpensesByMonth(
+            [FromQuery] DateTime? startDate,
+            [FromQuery] DateTime? endDate,
+            [FromQuery] int? vehicleId = null,
+            [FromQuery] string? destination = null,
+            [FromQuery] int? employeeId = null,
+            [FromQuery] string? status = null,
+            [FromQuery] string? travelIds = null)
+        {
+            var query = await BuildTravelsQueryAsync(startDate, endDate, vehicleId, destination, employeeId, status, travelIds);
+            var travels = await query.ToListAsync();
+
+            // Mês do lançamento; gasto sem data usa o início da viagem
+            var groups = travels
+                .SelectMany(t => ParseExpenses(t.Expenses).Select(e => new
+                {
+                    Date = e.Date == DateTime.MinValue ? t.StartDate : e.Date,
+                    e.Amount
+                }))
+                .GroupBy(x => new { x.Date.Year, x.Date.Month })
+                .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
+                .Select(g => new { Month = $"{g.Key.Month:00}/{g.Key.Year}", Count = g.Count(), Total = g.Sum(x => x.Amount) })
+                .ToList();
+
+            var headers = new[] { "Mês", "Quantidade de lançamentos", "Total gastos" };
+            var rows = groups.Select(g => (IReadOnlyList<object?>)new object?[] { g.Month, g.Count, g.Total });
+            var bytes = SpreadsheetExportService.BuildWorkbook("Por mês", headers, rows);
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"gastos_por_mes_{DateTime.UtcNow:yyyyMMdd}.xlsx");
+        }
+
+        [HttpGet("expenses-detailed")]
+        [RequirePermission("reports:read")]
+        public async Task<IActionResult> GetExpensesDetailed(
+            [FromQuery] DateTime? startDate,
+            [FromQuery] DateTime? endDate,
+            [FromQuery] int? vehicleId = null,
+            [FromQuery] string? destination = null,
+            [FromQuery] int? employeeId = null,
+            [FromQuery] string? status = null,
+            [FromQuery] string? travelIds = null)
+        {
+            var query = await BuildTravelsQueryAsync(startDate, endDate, vehicleId, destination, employeeId, status, travelIds);
+            var travels = await query.ToListAsync();
+
+            var headers = new[] { "Data", "Funcionário", "Viagem", "Destino", "Veículo", "Tipo de documento", "Descrição", "Valor", "Comprovante" };
+            var rows = travels
+                .SelectMany(t => ParseExpenses(t.Expenses).Select(e => new { Travel = t, Expense = e }))
+                .OrderBy(x => x.Expense.Date).ThenBy(x => x.Travel.Id)
+                .Select(x => (IReadOnlyList<object?>)new object?[]
+                {
+                    x.Expense.Date == DateTime.MinValue ? null : x.Expense.Date.Date,
+                    x.Travel.Employee?.Name,
+                    x.Travel.Id,
+                    x.Travel.Destination,
+                    x.Travel.Vehicle != null ? $"{x.Travel.Vehicle.Brand} {x.Travel.Vehicle.Model} ({x.Travel.Vehicle.Plate})" : null,
+                    x.Expense.DocumentType,
+                    x.Expense.Description,
+                    x.Expense.Amount,
+                    string.IsNullOrWhiteSpace(x.Expense.AttachmentPath) ? "Não" : "Sim"
+                });
+            var bytes = SpreadsheetExportService.BuildWorkbook("Gastos detalhados", headers, rows);
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"gastos_detalhados_{DateTime.UtcNow:yyyyMMdd}.xlsx");
+        }
     }
 }

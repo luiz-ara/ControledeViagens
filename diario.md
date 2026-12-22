@@ -209,3 +209,12 @@
 ### 4. Download de PDF no Chrome (v1.0.1.9)
 - Causa: `openPdfInNewTab` usava `window.open(url,'_blank','noopener')`, que sempre retorna null; o código tratava como pop-up bloqueado e revogava o blob na hora. O visualizador do Chrome relê o blob ao baixar, daí o erro "Verifique a ligação à Internet".
 - Correção: abre sem noopener (zera `opener` manualmente) e não revoga o blob. Deploy só do frontend (wwwroot).
+
+## 2026-12-22
+
+### 1. Relatórios de viagens: filtros e novos relatórios (v1.0.1.10)
+- Modal Relatórios (`TravelForm.tsx`) com filtros próprios (`reportFilters`): funcionário, veículo, status, destino e período. Iniciam com os filtros da tela e não alteram a lista; com viagens marcadas, valem só as marcadas (botão "Desmarcar e usar filtros").
+- Novos endpoints Excel em `ReportsController.cs` (`reports:read`, mesmo escopo por usuário): `expenses-by-employee`, `expenses-by-type`, `expenses-by-month` e `expenses-detailed`.
+- O período filtra pela data da viagem; o relatório por mês agrupa pela data do gasto (sem data, usa o início da viagem).
+- Deploy em srv-web: HTTP 200, bundle `index-CAD3M8KQ.js`, startup sem erros. Geração dos Excel ainda não testada com usuário logado.
+- Rollback: `backups/site_antes_v1.0.1.10` (sem appsettings, web.config, uploads e `wwwroot/config`); copiar de volta com `app_offline.htm`.

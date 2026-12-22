@@ -1854,3 +1854,27 @@ html[data-theme='dark'] .btn-pagination-arrow {
   box-shadow: none !important;
   padding: 0 !important;
 }
+
+.travel-reports-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.travel-reports-filters .form-group {
+  margin: 0;
+  min-width: 0;
+}
+
+.travel-reports-filters .form-group select,
+.travel-reports-filters .form-group input {
+  width: 100%;
+}
+
+.travel-reports-selected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

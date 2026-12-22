@@ -6,6 +6,12 @@ import AppPageLayout from './layout/AppPageLayout';
 const Novidades: React.FC = () => {
   const updates = [
     {
+      version: '1.0.1.10',
+      date: '22/12/2026',
+      description:
+        'Relatórios de viagens: filtros no próprio modal (funcionário, veículo, status, destino e período) e quatro relatórios novos em Excel: gastos por funcionário, por tipo de documento, por mês e detalhados.',
+    },
+    {
       version: '1.0.1.9',
       date: '21/12/2026',
       description:
